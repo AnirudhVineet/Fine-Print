@@ -1,0 +1,119 @@
+{
+  "id": "lifeboat-1",
+  "skin": "lifeboat",
+  "title": "The Last Lifeboat",
+  "blurb": "One boat. Too many souls. Choose your rules.",
+  "resources": {
+    "normal": 3,
+    "special": 1
+  },
+  "normalLabel": "seat",
+  "specialLabel": "seat by the medic",
+  "claimantLabel": "passenger",
+  "traits": [
+    {
+      "id": "injured",
+      "label": "Injured",
+      "icon": "🩹",
+      "blurb": "Must sit beside the medic."
+    },
+    {
+      "id": "child",
+      "label": "Child",
+      "icon": "👶",
+      "blurb": "Small. Scared. Hard to refuse."
+    },
+    {
+      "id": "captain",
+      "label": "Captain",
+      "icon": "⚓",
+      "blurb": "Goes down with nothing, ideally."
+    },
+    {
+      "id": "bribe",
+      "label": "Bribe",
+      "icon": "🪙",
+      "blurb": "Offers coin for a seat."
+    },
+    {
+      "id": "rower",
+      "label": "Rower",
+      "icon": "🚣",
+      "blurb": "Strong arms. Useful, briefly."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "rower"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "bribe"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "injured"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "child"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "captain",
+        "rower"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 10,
+    "perTrait": {
+      "injured": 5,
+      "child": 8,
+      "captain": 6,
+      "bribe": 15,
+      "rower": 4
+    },
+    "turnAwayPenalty": {
+      "injured": 10,
+      "child": 12,
+      "captain": 8,
+      "bribe": 0,
+      "rower": 6
+    }
+  },
+  "mandate": {
+    "specialTo": "injured",
+    "penalty": 25
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 3,
+  "difficulty": 1,
+  "par": {
+    "bestFinal": 26,
+    "bestYield": 72
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "garage-1",
+  "skin": "garage",
+  "title": "The Dragon Garage",
+  "blurb": "Scaly customers. Limited bays. Something's smoking.",
+  "resources": {
+    "normal": 3,
+    "special": 1
+  },
+  "normalLabel": "bay",
+  "specialLabel": "fireproof bay",
+  "claimantLabel": "dragon",
+  "traits": [
+    {
+      "id": "fire",
+      "label": "Fire-breather",
+      "icon": "🔥",
+      "blurb": "Must use the fireproof bay."
+    },
+    {
+      "id": "hatchling",
+      "label": "Hatchling",
+      "icon": "🐣",
+      "blurb": "Tiny. Clumsy. Adorable."
+    },
+    {
+      "id": "pass",
+      "label": "Monthly pass",
+      "icon": "🎟",
+      "blurb": "Paid up. Expects service."
+    },
+    {
+      "id": "gold",
+      "label": "Pays in gold",
+      "icon": "💎",
+      "blurb": "Heavy purse, short fuse."
+    },
+    {
+      "id": "vip",
+      "label": "VIP",
+      "icon": "👑",
+      "blurb": "Knows the owner. Says so."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "hatchling"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "gold"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "fire"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "vip"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "pass",
+        "hatchling"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 10,
+    "perTrait": {
+      "fire": 5,
+      "hatchling": 8,
+      "pass": 6,
+      "gold": 15,
+      "vip": 4
+    },
+    "turnAwayPenalty": {
+      "fire": 10,
+      "hatchling": 12,
+      "pass": 8,
+      "gold": 0,
+      "vip": 6
+    }
+  },
+  "mandate": {
+    "specialTo": "fire",
+    "penalty": 25
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 3,
+  "difficulty": 1,
+  "par": {
+    "bestFinal": 40,
+    "bestYield": 76
+  }
+}
