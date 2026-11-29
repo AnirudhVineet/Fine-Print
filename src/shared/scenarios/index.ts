@@ -1,4 +1,5 @@
-import type { Scenario } from '../types';
+import type { Scenario, TwistId } from '../types';
+import { TWIST_IDS, applyTwist } from './twists';
 import inn1 from './inn-1.json';
 import lifeboat1 from './lifeboat-1.json';
 import garage1 from './garage-1.json';
@@ -24,6 +25,23 @@ export const SCENARIOS: Scenario[] = [
   inn4, lifeboat4, garage4, cafeteria4,
 ] as Scenario[];
 
-export const scenarioById = (id: string): Scenario | undefined => SCENARIOS.find((s) => s.id === id);
-export const scenarioForDay = (day: number): Scenario =>
-  SCENARIOS[((day % SCENARIOS.length) + SCENARIOS.length) % SCENARIOS.length]!;
+const twisted = new Map<string, Scenario>();
+
+/** Accepts base ids ('inn-1') and twisted ids ('inn-1~vip'). Twisted scenarios are memoized (engine caches by identity). */
+export const scenarioById = (id: string): Scenario | undefined => {
+  const [baseId, twistId] = id.split('~');
+  const base = SCENARIOS.find((s) => s.id === baseId);
+  if (!base || !twistId) return base;
+  if (!TWIST_IDS.includes(twistId as TwistId)) return undefined;
+  let t = twisted.get(id);
+  if (!t) twisted.set(id, (t = applyTwist(base, twistId as TwistId)));
+  return t;
+};
+
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+/** Today's scenario = base rotation (16) × twist rotation (5). */
+export const scenarioForDay = (day: number): Scenario => {
+  const base = SCENARIOS[mod(day, SCENARIOS.length)]!;
+  return scenarioById(`${base.id}~${TWIST_IDS[mod(day, TWIST_IDS.length)]!}`)!;
+};

@@ -83,6 +83,30 @@ const Header = ({ caseData, scenario, streak }: { caseData: CaseResponse; scenar
   );
 };
 
+/** Today's twist — the daily headline. Shown under the header on every step. */
+const TwistStrip = ({ scenario }: { scenario: Scenario }) =>
+  scenario.twist ? (
+    <div
+      role="note"
+      className="fp-row"
+      style={{
+        flex: 'none',
+        margin: '0 12px 6px',
+        padding: '6px 10px',
+        gap: 8,
+        borderRadius: 10,
+        border: '1px dashed var(--gold)',
+        background: 'var(--paper-2)',
+        fontSize: 14,
+      }}
+    >
+      <span aria-hidden style={{ fontSize: 18 }}>{scenario.twist.icon}</span>
+      <span>
+        <b>Tonight: {scenario.twist.title}.</b> {scenario.twist.blurb}
+      </span>
+    </div>
+  ) : null;
+
 const Loaded = ({ caseData, scenario }: { caseData: CaseResponse; scenario: Scenario }) => {
   const toast = useToast();
   const readOnly = !caseData.isToday;
@@ -149,6 +173,7 @@ const Loaded = ({ caseData, scenario }: { caseData: CaseResponse; scenario: Scen
   return (
     <GameCtx.Provider value={g}>
       <Header caseData={caseData} scenario={scenario} streak={streak} />
+      <TwistStrip scenario={scenario} />
       {readOnly && (
         <div style={{ padding: '0 12px 8px', flex: 'none' }}>
           <button className="fp-btn" style={{ width: '100%' }} onClick={goToday}>

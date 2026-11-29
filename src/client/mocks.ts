@@ -35,7 +35,7 @@ const BREACH = q.get('breach');
 const COURT_CLOSED = q.get('court') === 'closed' || MOCK === 'closed';
 const closed = MOCK === 'closed';
 
-const SID = 'inn-1';
+const SID = 'inn-1~vip';
 const sc = (): Scenario => {
   const s = scenarioById(SID);
   if (!s) throw new Error('no scenario');

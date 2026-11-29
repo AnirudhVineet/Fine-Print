@@ -48,7 +48,11 @@ export type Scenario = {
   ink: 2 | 3 | 4; // max clauses
   difficulty: 1 | 2 | 3;
   par?: { bestFinal: number; bestYield: number }; // written by the validator
+  twist?: Twist; // today's twist (applied at runtime by scenarioForDay; never in JSON)
 };
+
+export type TwistId = 'inspector' | 'vip' | 'repairs' | 'rush' | 'reviews';
+export type Twist = { id: TwistId; icon: string; title: string; blurb: string };
 
 /** A breach: up to `budget.slots` troublemakers (each 1..traitsPer distinct traits), inserted as one block. */
 export type Breach = {

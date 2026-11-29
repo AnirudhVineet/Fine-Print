@@ -19,3 +19,17 @@ describe('scenario validator', () => {
     expect(validateScenario({ id: 'x' }).ok).toBe(false);
   });
 });
+
+describe('daily twists', () => {
+  it('every scenario × twist combination passes the validator', async () => {
+    const { scenarioById } = await import('../src/shared/scenarios');
+    const { TWIST_IDS } = await import('../src/shared/scenarios/twists');
+    const bad: string[] = [];
+    for (const b of SCENARIOS)
+      for (const t of TWIST_IDS) {
+        const r = validateScenario(scenarioById(`${b.id}~${t}`));
+        if (!r.ok) bad.push(`${b.id}~${t}: ${r.problems.join('; ')}`);
+      }
+    expect(bad).toEqual([]);
+  }, 60_000);
+});

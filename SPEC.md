@@ -592,3 +592,8 @@ Bottom tabs become a **stepper**: `1 Seat` · `2 Note` · `3 Cheat` · `Results`
 ### Inline (feed card)
 - New today: title, "Step 1: seat tonight's guests" + guest token row preview; button **"🛎 Start your shift"**.
 - Signed: "Your note: N cheats so far" + "🦦 Cheat a note →".
+
+---
+
+## 15. DAILY TWISTS (2026-11-30)
+Each day = base scenario (16-day rotation) × twist (5-day rotation) → 80 distinct days. `scenarioForDay(day)` returns `'{base}~{twist}'` (e.g. `inn-1~vip`), resolved by `scenarioById`. Twists (`src/shared/scenarios/twists.ts`): 🕵 Inspector visiting (lawsuit ×2), ✨ VIP night (richest tag ×2), 🚧 Closed for repairs (−1 normal), ⏰ Rush hour (+2 guests: richest tag, mandate tag), ⭐ Review week (turn-away penalties ×2). All 80 combos pass the validator (test). UI: twist strip under the header on every step; inline card shows "✨ Tonight: VIP night".

@@ -28,7 +28,7 @@ export const scenarioSchema = z
     specialLabel: z.string().min(1),
     claimantLabel: z.string().min(1),
     traits: z.array(traitDef).min(4).max(5),
-    baseQueue: z.array(claimant).min(5).max(6),
+    baseQueue: z.array(claimant).min(5).max(8),
     values: z.object({
       filled: nonNeg,
       perTrait: z.record(z.string(), nonNeg),

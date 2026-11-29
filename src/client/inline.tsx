@@ -70,6 +70,11 @@ const render = (d: InlineResponse): void => {
 
   const title = h('div', 'fp-display', s?.title ?? 'Fine Print');
   title.style.cssText = 'font-size:24px;font-weight:700';
+  if (s?.twist && d.isToday) {
+    const tw = h('div', '', `${s.twist.icon} Tonight: ${s.twist.title}`);
+    tw.style.cssText = 'font-size:14px;font-weight:700;color:var(--gold);font-family:var(--font-ui);margin-top:2px';
+    title.append(tw);
+  }
   const stamp = h('span', 'fp-stamp', `Case Nº ${d.caseNo}`);
 
   if (!d.isToday) {
