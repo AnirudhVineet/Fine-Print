@@ -1,13 +1,6 @@
 import { BottomSheet } from '../kit/BottomSheet';
-import { Token, PointsTable } from './ui';
-import type { Scenario } from '../../shared/types';
+import { PointsTable } from './ui';
 import { useGame } from './ctx';
-
-export const intro = (s: Scenario): string[] => [
-  `${s.resources.normal + 1} ${s.normalLabel}s (1 is the ${s.specialLabel}). ${s.baseQueue.length} ${s.claimantLabel}s. You decide who gets in.`,
-  `Others sneak in fake ${s.claimantLabel}s 🦦 to break your rule.`,
-  "Best rule: scores high and can't be cheated.",
-];
 
 export const HowTo = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { scenario: s } = useGame();
@@ -15,57 +8,18 @@ export const HowTo = ({ open, onClose }: { open: boolean; onClose: () => void })
     <BottomSheet open={open} onClose={onClose} title="How to play">
       <div style={{ display: 'grid', gap: 10, fontSize: 14 }}>
         <div>
-          <b>1.</b> {intro(s)[0]}
+          <b>1 Seat.</b> You run the door. {s.resources.normal} {s.normalLabel}s plus 1 {s.specialLabel}, {s.baseQueue.length} {s.claimantLabel}s. Tap who gets in.
         </div>
         <div>
-          <b>2.</b> {intro(s)[1]}
+          <b>2 Note.</b> Tonight you&apos;re off duty. Write a note (up to {s.ink} rules) telling the doorman who gets in. Fake guests 🦦 will try to exploit it.
         </div>
         <div>
-          <b>3.</b> {intro(s)[2]}
+          <b>3 Cheat.</b> Send fake guests to the front of the line to make someone else&apos;s note fail.
         </div>
         <div className="fp-label">Points</div>
         <PointsTable s={s} />
-        <div>
-          Your final = Score − the worst cheat anyone could find. Revealed tomorrow.
-        </div>
+        <div>Your final = Score − the worst cheat anyone could find. Revealed tomorrow.</div>
       </div>
     </BottomSheet>
-  );
-};
-
-export const IntroCards = ({ step }: { step: 0 | 1 | 2 }) => {
-  const { scenario: s } = useGame();
-  return (
-    <div style={{ minHeight: 120, display: 'grid', placeItems: 'center' }}>
-      {step === 0 && (
-        <div>
-          <div className="fp-row" style={{ justifyContent: 'center', flexWrap: 'wrap', marginBottom: 12 }} aria-label="Resources">
-            {Array.from({ length: s.resources.normal + 1 }, (_, i) => (
-              <span
-                key={i}
-                aria-hidden
-                style={{ width: 40, height: 40, borderRadius: 8, border: `2px dashed ${i === s.resources.normal ? 'var(--gold)' : 'var(--ink-muted)'}` }}
-              />
-            ))}
-          </div>
-          <div className="fp-row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-            {s.baseQueue.map((c) => (
-              <Token key={c.id} s={s} c={c} />
-            ))}
-          </div>
-        </div>
-      )}
-      {step === 1 && (
-        <div className="fp-row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Token s={s} c={{ traits: s.traits[3] ? [s.traits[3].id] : [], troublemaker: true }} />
-          <Token s={s} c={{ traits: s.traits[1] ? [s.traits[1].id] : [], troublemaker: true }} />
-          <span style={{ fontSize: 14 }}>→</span>
-          {s.baseQueue.slice(0, 3).map((c) => (
-            <Token key={c.id} s={s} c={c} />
-          ))}
-        </div>
-      )}
-      {step === 2 && <div style={{ fontSize: 48 }} aria-hidden>🛡️</div>}
-    </div>
   );
 };

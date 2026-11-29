@@ -1,9 +1,10 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from 'react';
 import type { Action, CaseResponse, Fallback, LawCard, MeSummary, Scenario, SimResult, TraitId } from '../../shared/types';
 
-export type Tab = 'draft' | 'breach' | 'court';
+export type Tab = 'seat' | 'note' | 'cheat' | 'court';
+export type SeatState = { done: boolean; best: number | null };
 export type DraftClause = { if: TraitId | null; then: Action };
-export type ReplayReq = { key: string; title: string; sim: SimResult; damage?: number; optimal?: number; onDone?: () => void };
+export type ReplayReq = { key: string; title: string; sim: SimResult; damage?: number; optimal?: number; hand?: number | null; onDone?: () => void };
 
 export type Game = {
   scenario: Scenario;
@@ -20,6 +21,8 @@ export type Game = {
   setFallback: (f: Fallback) => void;
   openReplay: (r: ReplayReq) => void;
   go: (t: Tab) => void;
+  seat: SeatState;
+  setSeat: (s: SeatState) => void;
   hunterPoints: number;
   setHunterPoints: (n: number) => void;
   readOnly: boolean;

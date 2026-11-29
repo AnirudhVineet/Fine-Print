@@ -3,15 +3,9 @@ import { BottomSheet } from '../kit/BottomSheet';
 import { Stamp } from '../kit/Stamp';
 import { useReducedMotion, haptic } from '../kit/hooks';
 import { Weasel } from './art';
-import { Token, traitOf } from './ui';
+import { Receipt } from './Receipt';
+import { Token } from './ui';
 import { useGame, type ReplayReq } from './ctx';
-
-const Line = ({ l, v }: { l: string; v: number }) => (
-  <div className="fp-row" style={{ justifyContent: 'space-between' }}>
-    <span>{l}</span>
-    <span>{v >= 0 ? `+${v}` : `−${-v}`}</span>
-  </div>
-);
 
 const Body = ({ req, close }: { req: ReplayReq; close: () => void }) => {
   const { scenario: s } = useGame();
@@ -44,7 +38,6 @@ const Body = ({ req, close }: { req: ReplayReq; close: () => void }) => {
   const waiting = sim.queue.filter((c) => !placed.has(c.id));
   const last = done[done.length - 1];
   const finished = k >= n;
-  const seated = sim.steps.filter((d) => d.to !== 'rejected').length;
   const tok = (id: string | null, pop = false) => {
     const c = id ? byId.get(id) : undefined;
     return c ? <Token s={s} c={c} pop={pop} /> : null;
@@ -116,19 +109,15 @@ const Body = ({ req, close }: { req: ReplayReq; close: () => void }) => {
         </div>
       ) : (
         <div className="fp-card" style={{ marginTop: 12 }}>
-          <div className="fp-display" style={{ fontSize: 14, lineHeight: 1.7 }}>
-            <Line l={`Seated ${seated} ${s.claimantLabel}${seated === 1 ? '' : 's'}`} v={sim.breakdown.served} />
-            {sim.steps
-              .filter((d) => d.to === 'rejected')
-              .map((d) => (
-                <Line key={d.claimantId} l={`Turned away ${(byId.get(d.claimantId)?.traits ?? []).map((t) => traitOf(s, t)?.icon ?? '?').join('') || '🧳'}`} v={d.delta} />
-              ))}
-            {sim.lawsuit && <Line l="⚖ Lawsuit" v={sim.breakdown.lawsuit} />}
-            <div style={{ fontWeight: 700, borderTop: '1px solid var(--rule)', marginTop: 4 }}>Score: {sim.score}</div>
-          </div>
+          <Receipt sim={sim} />
           {req.damage !== undefined && req.optimal !== undefined && (
             <div style={{ fontSize: 14, marginTop: 8 }}>
-              The best possible score was {req.optimal}. This rule scored {sim.score}. Damage: {req.damage}.
+              The best possible night was {req.optimal}. This note scored {sim.score}. Damage: {req.damage}.
+            </div>
+          )}
+          {req.hand != null && (
+            <div style={{ fontSize: 14, marginTop: 8 }}>
+              You scored {req.hand} by hand. Your note scores {sim.score}.
             </div>
           )}
           <div className="fp-row" style={{ justifyContent: 'space-between', marginTop: 10 }}>

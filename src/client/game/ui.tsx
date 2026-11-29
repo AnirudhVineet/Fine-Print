@@ -153,3 +153,57 @@ export const useAsync = <T,>(fn: () => Promise<T>, deps: unknown[]) => {
     setData,
   };
 };
+
+/** localStorage that never throws. */
+export const lsGet = (k: string): string | null => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+export const lsSet = (k: string, v: string): void => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* ignore */
+  }
+};
+
+/** Gold coach-mark card with a dismiss button. */
+export const Coach = ({ text, onDone, label = 'Got it' }: { text: string; onDone: () => void; label?: string }) => (
+  <div className="fp-card fp-row" role="status" style={{ justifyContent: 'space-between', borderColor: 'var(--gold)', borderWidth: 2 }}>
+    <span className="fp-display" style={{ fontWeight: 700, fontSize: 14 }}>
+      {text}
+    </span>
+    <button className="fp-btn" style={{ minWidth: 44, minHeight: 44 }} onClick={onDone}>
+      {label}
+    </button>
+  </div>
+);
+
+/** One-line instruction at the top of a step. With `coachKey`, shows highlighted with "Got it" the first time. */
+export const StepHead = ({ text, sub, coachKey }: { text: string; sub?: string; coachKey?: string }) => {
+  const key = coachKey ? `fp:coach:${coachKey}` : null;
+  const [seen, setSeen] = useState(() => !key || lsGet(key) === '1');
+  const dismiss = () => {
+    if (key) lsSet(key, '1');
+    setSeen(true);
+  };
+  return (
+    <div style={{ marginBottom: 10 }}>
+      {seen ? (
+        <div className="fp-display" style={{ fontWeight: 700, fontSize: 16 }}>
+          {text}
+        </div>
+      ) : (
+        <Coach text={text} onDone={dismiss} />
+      )}
+      {sub && (
+        <div className="fp-muted" style={{ fontSize: 14, marginTop: 2 }}>
+          {sub}
+        </div>
+      )}
+    </div>
+  );
+};

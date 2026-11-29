@@ -1,6 +1,6 @@
 /**
  * Dev mocks. Switch states with URL query:
- *   ?mock=new | signed | closed | loggedout | loading | first | nosub     (default: new)
+ *   ?mock=first | new | signed | closed | loggedout | loading | first | nosub     (default: new)
  *   &breach=loophole | known | overruled                                    (force breach result)
  *   &court=closed                                                          (court shows verdict)
  *   &fail=1                                                                (first call to each endpoint fails once)

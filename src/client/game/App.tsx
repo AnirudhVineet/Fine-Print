@@ -1,28 +1,58 @@
 import { useEffect, useState } from 'react';
-import { CircleHelp, Flame, Gavel, PenLine, Swords } from 'lucide-react';
+import { CircleHelp, Flame, Gavel } from 'lucide-react';
 import { navigateTo } from '@devvit/web/client';
 import { scenarioById } from '../../shared/scenarios';
 import type { LawCard, MeSummary } from '../../shared/types';
 import { api } from '../kit/api';
 import { useCountdown } from '../kit/hooks';
 import { Skeleton } from '../kit/Skeleton';
-import { Tabs, type TabDef } from '../kit/Tabs';
 import { ToastProvider, useToast } from '../kit/Toast';
-import { Breach } from './Breach';
+import { Cheat } from './Cheat';
 import { Court } from './Court';
-import { GameCtx, type DraftClause, type Game, type ReplayReq, type Tab } from './ctx';
-import { Draft } from './Draft';
+import { GameCtx, type DraftClause, type Game, type ReplayReq, type SeatState, type Tab } from './ctx';
+import { Note } from './Note';
 import { HowTo } from './Help';
-import { Onboarding } from './Onboarding';
 import { Replay } from './Replay';
-import { useAsync } from './ui';
-import type { CaseResponse, Fallback, Scenario } from '../../shared/types';
+import { Seat } from './Seat';
+import { lsGet, lsSet, useAsync } from './ui';
+import { SUBPOENAS_PER_DAY, type CaseResponse, type Fallback, type Scenario } from '../../shared/types';
 
-const TABS: TabDef<Tab>[] = [
-  { id: 'draft', label: 'Write', icon: <PenLine size={20} /> },
-  { id: 'breach', label: 'Cheat', icon: <Swords size={20} /> },
-  { id: 'court', label: 'Results', icon: <Gavel size={20} /> },
-];
+const seatKey = (day: number) => `fp:seat:${day}`;
+const loadSeat = (day: number): SeatState => {
+  try {
+    const v = JSON.parse(lsGet(seatKey(day)) ?? 'null') as Partial<SeatState> | null;
+    if (v && v.done) return { done: true, best: typeof v.best === 'number' ? v.best : null };
+  } catch {
+    /* ignore */
+  }
+  return { done: false, best: null };
+};
+
+const Stepper = ({ value, onChange, done }: { value: Tab; onChange: (t: Tab) => void; done: Record<Tab, boolean> }) => {
+  const steps: { id: Tab; label: string; n: number | null }[] = [
+    { id: 'seat', label: 'Seat', n: 1 },
+    { id: 'note', label: 'Note', n: 2 },
+    { id: 'cheat', label: 'Cheat', n: 3 },
+    { id: 'court', label: 'Results', n: null },
+  ];
+  return (
+    <div className="fp-tabs" role="tablist">
+      {steps.map((st) => (
+        <button
+          key={st.id}
+          role="tab"
+          aria-selected={st.id === value}
+          aria-label={`${st.n ? `Step ${st.n}: ` : ''}${st.label}${done[st.id] ? ', done' : ''}`}
+          className="fp-tab"
+          onClick={() => onChange(st.id)}
+        >
+          {st.n === null ? <Gavel size={18} /> : <span className="fp-display" style={{ fontSize: 16, lineHeight: '18px', color: done[st.id] ? 'var(--ok-green)' : undefined }}>{done[st.id] ? '✓' : st.n}</span>}
+          {st.label}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 const Header = ({ caseData, scenario, streak }: { caseData: CaseResponse; scenario: Scenario; streak: number }) => {
   const c = useCountdown(caseData.msToRollover);
@@ -64,9 +94,21 @@ const Loaded = ({ caseData, scenario }: { caseData: CaseResponse; scenario: Scen
     () => caseData.myLaw?.law.clauses.map((c) => ({ if: c.if, then: c.then })) ?? [],
   );
   const [fallback, setFallback] = useState<Fallback>(caseData.myLaw?.law.fallback ?? 'arrival');
-  const [tab, setTab] = useState<Tab>(readOnly ? 'court' : 'draft');
+  const [seat, setSeatState] = useState<SeatState>(() => loadSeat(caseData.day));
+  const setSeat = (v: SeatState) => {
+    setSeatState(v);
+    lsSet(seatKey(caseData.day), JSON.stringify(v));
+  };
+  const [tab, setTab] = useState<Tab>(() =>
+    readOnly ? 'court' : !seat.done ? 'seat' : !caseData.myLaw ? 'note' : (caseData.me?.subpoenasLeft ?? 0) >= SUBPOENAS_PER_DAY ? 'cheat' : 'court',
+  );
   const [replay, setReplay] = useState<ReplayReq | null>(null);
-  const [onboarding, setOnboarding] = useState(!readOnly && me !== null && !me.onboarded);
+  const stepDone: Record<Tab, boolean> = {
+    seat: seat.done,
+    note: !!myLaw,
+    cheat: !!me && me.subpoenasLeft < SUBPOENAS_PER_DAY,
+    court: false,
+  };
 
   const closeReplay = () => {
     const r = replay;
@@ -88,6 +130,8 @@ const Loaded = ({ caseData, scenario }: { caseData: CaseResponse; scenario: Scen
     setFallback,
     openReplay: setReplay,
     go: setTab,
+    seat,
+    setSeat,
     hunterPoints,
     setHunterPoints,
     readOnly,
@@ -113,23 +157,9 @@ const Loaded = ({ caseData, scenario }: { caseData: CaseResponse; scenario: Scen
         </div>
       )}
       <main style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        {onboarding ? (
-          <Onboarding
-            onDone={() => {
-              setOnboarding(false);
-              setTab('draft');
-              setMe((m) => (m ? { ...m, onboarded: true } : m));
-            }}
-          />
-        ) : tab === 'draft' && !readOnly ? (
-          <Draft />
-        ) : tab === 'breach' && !readOnly ? (
-          <Breach />
-        ) : (
-          <Court />
-        )}
+        {readOnly ? <Court /> : tab === 'seat' ? <Seat /> : tab === 'note' ? <Note /> : tab === 'cheat' ? <Cheat /> : <Court />}
       </main>
-      {!onboarding && !readOnly && <Tabs tabs={TABS} value={tab} onChange={setTab} />}
+      {!readOnly && <Stepper value={tab} onChange={setTab} done={stepDone} />}
       {readOnly && <div style={{ height: 'env(safe-area-inset-bottom)' }} />}
       <Replay req={replay} onClose={closeReplay} />
     </GameCtx.Provider>

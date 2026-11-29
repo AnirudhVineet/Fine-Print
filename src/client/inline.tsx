@@ -77,45 +77,46 @@ const render = (d: InlineResponse): void => {
     body.append(
       h('div', 'fp-row', h('span', 'fp-label', `Case Nº ${d.caseNo} · closed`)),
       title,
-      line(v?.topMaker ? `Best rule: u/${v.topMaker.username}  +${v.topMaker.final}` : 'No best rule.'),
+      line(v?.topMaker ? `Best note: u/${v.topMaker.username}  +${v.topMaker.final}` : 'No best note.'),
       line(v?.precedent ? `Loophole: "${v.precedent.name}" — u/${v.precedent.finder}` : 'No loophole named.', true),
-      line(v?.myRank ? `You: #${v.myRank} of ${v.total}` : `${v?.total ?? 0} rules filed.`),
+      line(v?.myRank ? `You: #${v.myRank} of ${v.total}` : `${v?.total ?? 0} notes filed.`),
     );
     mount(body, btn('See results', true, expand), btn("Today's case →", false, expand));
     return;
   }
 
-  const kids = s ? s.baseQueue.slice(0, 3).map((c) => c.traits.map((t) => s.traits.find((x) => x.id === t)?.icon ?? '').join('') || '🧳') : [];
+  const kids = s ? s.baseQueue.map((c) => c.traits.map((t) => s.traits.find((x) => x.id === t)?.icon ?? '').join('') || '🧳') : [];
   const preview = h('div', 'fp-row');
+  preview.style.flexWrap = 'wrap';
   for (const k of kids) {
     const t = h('span', 'fp-token', k);
     preview.append(t);
   }
 
   if (!me) {
-    body.append(head(stamp, countdown), title, line(s ? `${s.resources.normal} ${s.normalLabel}s · ${s.baseQueue.length} ${s.claimantLabel}s · 1 fake guest 🦦` : ''), preview, line(`${d.counts.laws} rules · ${d.counts.breaches} cheats`, true));
+    body.append(head(stamp, countdown), title, line("Step 1: seat tonight's guests"), preview, line(`${d.counts.laws} notes · ${d.counts.breaches} cheats`, true));
     mount(body, btn('Log in to play', true, expand), btn("See today's case →", false, expand));
     return;
   }
   if (me.signed) {
     body.append(
       head(stamp, countdown),
-      h('div', 'fp-display', 'Your rule ✒ locked in'),
-      line(`⚠ ${me.breachesOnMyLaw} cheats on it so far`),
+      h('div', 'fp-display', 'Your note ✒ locked in'),
+      line(`Your note: ${me.breachesOnMyLaw} cheats so far`),
       line(`Cheats left: ${dots(me.subpoenasLeft)}`),
       line(`🔥 streak ${me.streak}`, true),
     );
-    mount(body, btn('🦦 Cheat a rule →', true, expand), btn('See your results →', false, expand));
+    mount(body, btn('🦦 Cheat a note →', true, expand), btn('See your results →', false, expand));
     return;
   }
   body.append(
     head(stamp, countdown),
     title,
-    line(s ? `${s.resources.normal} ${s.normalLabel}s · ${s.baseQueue.length} ${s.claimantLabel}s · 1 fake guest 🦦` : ''),
+    line("Step 1: seat tonight's guests"),
     preview,
-    line(`${d.counts.laws} rules · ${d.counts.breaches} cheats`, true),
+    line(`${d.counts.laws} notes · ${d.counts.breaches} cheats`, true),
   );
-  mount(body, btn('✒ Write your rule', true, expand), btn('🦦 Cheat a rule →', false, expand));
+  mount(body, btn('🛎 Start your shift', true, expand), btn('🦦 Cheat a note →', false, expand));
 };
 
 const load = (): void => {

@@ -8,7 +8,7 @@ import { Stamp } from '../kit/Stamp';
 import { useToast } from '../kit/Toast';
 import { buildQueue, lawYield, simulate, validateLaw } from './engine';
 import { useGame, type DraftClause } from './ctx';
-import { ACTIONS, FIRST_COME, PointsTable, TagLegend, Token, LawView, actionLabel, nextKey, traitOf, useCountUp } from './ui';
+import { ACTIONS, FIRST_COME, PointsTable, StepHead, TagLegend, Token, LawView, actionLabel, nextKey, traitOf, useCountUp } from './ui';
 
 type Sheet =
   | { k: 'trait'; i: number }
@@ -17,7 +17,7 @@ type Sheet =
   | { k: 'info' }
   | null;
 
-export const Draft = () => {
+export const Note = () => {
   const g = useGame();
   const s = g.scenario;
   const toast = useToast();
@@ -42,7 +42,7 @@ export const Draft = () => {
   const patch = (i: number, p: Partial<DraftClause>) =>
     g.setClauses((cs) => cs.map((c, j) => (j === i ? { ...c, ...p } : c)));
   const add = (then: Action) => {
-    if (inkLeft <= 0) return toast('Out of rules — remove one.');
+    if (inkLeft <= 0) return toast('Out of rules. Remove one.');
     g.setClauses((cs) => [...cs, { if: null, then }]);
     setSheet({ k: 'trait', i: clauses.length });
   };
@@ -105,6 +105,7 @@ export const Draft = () => {
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain', padding: '12px 12px 8px' }}>
+        <StepHead text="You're off tonight. Leave the doorman a note." sub="Cheaters 🦦 will cut the line to exploit it." coachKey="note" />
         <div className="fp-label">Tonight&apos;s {s.claimantLabel}s (tap for info)</div>
         <div className="fp-row" style={{ flexWrap: 'wrap', padding: '6px 0 12px' }}>
           {s.baseQueue.map((c) => (
@@ -115,12 +116,15 @@ export const Draft = () => {
         <div style={{ padding: '0 0 8px' }}>
           <TagLegend s={s} onTap={() => setSheet({ k: 'info' })} />
         </div>
-        <div className="fp-label">Your rules</div>
+        <div className="fp-label">Your note</div>
 
         {g.myLaw && (
           <div style={{ textAlign: 'center', margin: '16px 0 4px' }}>
             <Stamp kind="LOCKED IN" large />
             <div className="fp-display" style={{ marginTop: 10 }}>
+              Note locked in.
+            </div>
+            <div className="fp-muted" style={{ fontSize: 14 }}>
               Cheat-proof score: ??? Revealed tomorrow.
             </div>
           </div>
@@ -175,7 +179,7 @@ export const Draft = () => {
         <button
           className="fp-btn"
           style={{ width: '100%', marginTop: 12 }}
-          onClick={() => g.openReplay({ key: nextKey(), title: 'Tonight, with your rule', sim })}
+          onClick={() => g.openReplay({ key: nextKey(), title: 'Tonight, with your note', sim, hand: g.seat.done ? g.seat.best : null })}
         >
           <Play size={18} /> Test tonight
         </button>
@@ -197,7 +201,7 @@ export const Draft = () => {
           <div style={{ marginTop: 8 }}>
             <HoldButton
               label={problem || incomplete ? (problem ?? 'Pick every tag.') : 'Hold to lock in'}
-              ariaLabel="Hold to lock in your rule"
+              ariaLabel="Hold to lock in your note"
               disabled={!!problem || incomplete}
               onComplete={sign}
             />
@@ -206,8 +210,8 @@ export const Draft = () => {
       )}
       {locked && !g.readOnly && (
         <div style={{ flex: 'none', padding: '8px 12px', borderTop: '1px solid var(--rule)' }}>
-          <button className="fp-btn fp-primary" style={{ width: '100%', minHeight: 56 }} onClick={() => g.go('breach')}>
-            <Lock size={16} /> Cheat a rule
+          <button className="fp-btn fp-primary" style={{ width: '100%', minHeight: 56 }} onClick={() => g.go('cheat')}>
+            <Lock size={16} /> Next: cheat someone's note →
           </button>
         </div>
       )}
