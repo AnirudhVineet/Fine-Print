@@ -4,15 +4,31 @@
   "post": {
     "dir": "dist/client",
     "entrypoints": {
-      "default": { "entry": "inline.html", "height": "tall" },
-      "game": { "entry": "game.html" }
+      "default": {
+        "entry": "inline.html",
+        "height": "tall"
+      },
+      "game": {
+        "entry": "game.html"
+      }
     }
   },
-  "server": { "dir": "dist/server", "entry": "index.cjs" },
-  "permissions": { "redis": true, "reddit": { "enable": true } },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true
+    }
+  },
   "scheduler": {
     "tasks": {
-      "daily-case": { "endpoint": "/internal/cron/daily", "cron": "0 0 * * *" }
+      "daily-case": {
+        "endpoint": "/internal/cron/daily",
+        "cron": "0 0 * * *"
+      }
     }
   },
   "menu": {
@@ -23,9 +39,28 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/open-case"
+      },
+      {
+        "label": "Fine Print (dev): next day",
+        "description": "Shift game clock +1 day",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/dev-next-day"
+      },
+      {
+        "label": "Fine Print (dev): reset day",
+        "description": "Reset game clock",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/dev-reset-day"
       }
     ]
   },
-  "triggers": { "onAppInstall": "/internal/triggers/on-app-install" },
-  "scripts": { "dev": "vite build --watch", "build": "vite build" }
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  }
 }

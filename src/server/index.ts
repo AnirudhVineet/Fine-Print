@@ -4,12 +4,14 @@ import { createServer, getServerPort } from '@devvit/web/server';
 import { api } from './routes/api';
 import { menu } from './routes/menu';
 import { triggers } from './routes/triggers';
+import { cron } from './routes/cron';
 
 const app = new Hono();
 const internal = new Hono();
 
 internal.route('/menu', menu);
 internal.route('/triggers', triggers);
+internal.route('/cron', cron);
 
 app.route('/api', api);
 app.route('/internal', internal);
