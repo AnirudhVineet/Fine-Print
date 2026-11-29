@@ -1,21 +1,20 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, EllipsisVertical, FileText, Lock, Play, Plus, Scale, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, EllipsisVertical, Lock, Play, Plus, Scale, Trash2, X } from 'lucide-react';
 import type { Action, Clause, Law } from '../../shared/types';
 import { api } from '../kit/api';
 import { BottomSheet } from '../kit/BottomSheet';
 import { HoldButton } from '../kit/HoldButton';
 import { Stamp } from '../kit/Stamp';
 import { useToast } from '../kit/Toast';
-import { buildQueue, legalese, lawYield, simulate, validateLaw } from './engine';
+import { buildQueue, lawYield, simulate, validateLaw } from './engine';
 import { useGame, type DraftClause } from './ctx';
-import { ACTIONS, ACTION_LABEL, Token, LawView, nextKey, traitOf, useCountUp } from './ui';
+import { ACTIONS, FIRST_COME, PointsTable, TagLegend, Token, LawView, actionLabel, nextKey, traitOf, useCountUp } from './ui';
 
 type Sheet =
   | { k: 'trait'; i: number }
   | { k: 'action'; i: number }
   | { k: 'menu'; i: number }
   | { k: 'info' }
-  | { k: 'fallback' }
   | null;
 
 export const Draft = () => {
@@ -23,16 +22,15 @@ export const Draft = () => {
   const s = g.scenario;
   const toast = useToast();
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [flip, setFlip] = useState(false);
   const locked = g.readOnly || !!g.myLaw;
-  const { clauses, fallback } = g;
+  const { clauses } = g;
 
   const law: Law = useMemo(
     () => ({
       clauses: clauses.flatMap((c): Clause[] => (c.if ? [{ if: c.if, then: c.then }] : [])),
-      fallback,
+      fallback: 'arrival',
     }),
-    [clauses, fallback],
+    [clauses],
   );
   const shown: Law = g.myLaw ? g.myLaw.law : law;
   const sim = useMemo(() => simulate(s, shown, buildQueue(s)), [s, shown]);
@@ -44,7 +42,7 @@ export const Draft = () => {
   const patch = (i: number, p: Partial<DraftClause>) =>
     g.setClauses((cs) => cs.map((c, j) => (j === i ? { ...c, ...p } : c)));
   const add = (then: Action) => {
-    if (inkLeft <= 0) return toast('Out of ink — remove a clause.');
+    if (inkLeft <= 0) return toast('Out of rules — remove one.');
     g.setClauses((cs) => [...cs, { if: null, then }]);
     setSheet({ k: 'trait', i: clauses.length });
   };
@@ -61,7 +59,7 @@ export const Draft = () => {
     });
 
   const sign = () => {
-    if (!g.me) return toast('Log in to sign.');
+    if (!g.me) return toast('Log in to lock in.');
     api.sign({ law }).then(
       (r) => {
         g.setMyLaw(r.myLaw);
@@ -72,7 +70,7 @@ export const Draft = () => {
     );
   };
 
-  const ActionName = (a: Action) => ACTION_LABEL[a];
+  const ActionName = (a: Action) => actionLabel(s, a);
   const sheetClause = sheet && 'i' in sheet ? clauses[sheet.i] : undefined;
 
   return (
@@ -80,7 +78,7 @@ export const Draft = () => {
       {/* sticky meter */}
       <div className="fp-card fp-row" style={{ justifyContent: 'space-between', borderRadius: 0, flex: 'none' }}>
         <div>
-          <div className="fp-label">Yield</div>
+          <div className="fp-label">Score</div>
           <div className="fp-display" style={{ fontSize: 24, fontWeight: 700, lineHeight: 1 }}>
             {yld}
           </div>
@@ -92,14 +90,14 @@ export const Draft = () => {
             color: sim.lawsuit ? 'var(--stamp-red)' : 'var(--ok-green)',
           }}
           onClick={() => setSheet({ k: 'info' })}
-          aria-label={sim.lawsuit ? 'Mandate broken: lawsuit' : 'Mandate met'}
+          aria-label={sim.lawsuit ? 'Lawsuit: the ' + s.specialLabel + ' went to the wrong guest' : 'No lawsuit'}
         >
           <Scale size={18} />
           {sim.lawsuit ? <X size={16} /> : <Check size={16} />}
-          <span style={{ fontSize: 14 }}>{sim.lawsuit ? 'Lawsuit' : 'Mandate met'}</span>
+          <span style={{ fontSize: 14 }}>{sim.lawsuit ? `Lawsuit −${s.mandate.penalty}` : 'No lawsuit'}</span>
         </button>
-        <div aria-label={`Ink: ${inkLeft} of ${s.ink} left`} style={{ textAlign: 'right' }}>
-          <div className="fp-label">Ink</div>
+        <div aria-label={`Rules left: ${inkLeft} of ${s.ink}`} style={{ textAlign: 'right' }}>
+          <div className="fp-label">Rules left</div>
           <div style={{ letterSpacing: 2, fontSize: 18 }}>
             {Array.from({ length: s.ink }, (_, i) => (i < inkLeft ? '▮' : '▯')).join('')}
           </div>
@@ -107,41 +105,28 @@ export const Draft = () => {
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain', padding: '12px 12px 8px' }}>
-        <div className="fp-label">Tonight (tap for info)</div>
+        <div className="fp-label">Tonight&apos;s {s.claimantLabel}s (tap for info)</div>
         <div className="fp-row" style={{ flexWrap: 'wrap', padding: '6px 0 12px' }}>
           {s.baseQueue.map((c) => (
             <Token key={c.id} s={s} c={c} onClick={() => setSheet({ k: 'info' })} />
           ))}
         </div>
 
-        <button
-          className="fp-btn"
-          style={{ width: '100%', justifyContent: 'space-between' }}
-          onClick={() => setFlip(!flip)}
-          aria-pressed={flip}
-        >
-          <span className="fp-display">§ {flip ? 'Legalese' : 'Your law'}</span>
-          <FileText size={18} />
-        </button>
+        <div style={{ padding: '0 0 8px' }}>
+          <TagLegend s={s} onTap={() => setSheet({ k: 'info' })} />
+        </div>
+        <div className="fp-label">Your rules</div>
 
         {g.myLaw && (
           <div style={{ textAlign: 'center', margin: '16px 0 4px' }}>
-            <Stamp kind="SIGNED" large />
+            <Stamp kind="LOCKED IN" large />
             <div className="fp-display" style={{ marginTop: 10 }}>
-              Ironclad: ??? — revealed at verdict.
+              Cheat-proof score: ??? Revealed tomorrow.
             </div>
           </div>
         )}
 
-        {flip ? (
-          <div className="fp-card fp-display" style={{ marginTop: 8, fontSize: 14, lineHeight: 1.6 }}>
-            {legalese(s, shown).map((l, i) => (
-              <p key={i} style={{ margin: '0 0 8px' }}>
-                {l}
-              </p>
-            ))}
-          </div>
-        ) : locked ? (
+        {locked ? (
           <div className="fp-card" style={{ marginTop: 8 }}>
             <LawView s={s} law={shown} />
           </div>
@@ -156,36 +141,33 @@ export const Draft = () => {
                     className="fp-muted"
                     style={{ border: '2px dashed var(--rule)', borderRadius: 10, padding: 12, fontSize: 14 }}
                   >
-                    §{i + 1} (empty slot)
+                    Rule {i + 1} (empty)
                   </div>
                 );
               const t = c.if ? traitOf(s, c.if) : undefined;
               return (
                 <div key={i} className="fp-card fp-row" style={{ alignItems: 'flex-start' }}>
-                  <span className="fp-display" style={{ fontWeight: 700, paddingTop: 10 }}>
-                    §{i + 1}
+                  <span className="fp-display" style={{ fontWeight: 700, paddingTop: 10 }} aria-label={`Rule ${i + 1}`}>
+                    {i + 1}.
                   </span>
                   <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                    <span className="fp-muted">If</span>
+                    <span className="fp-muted">If {s.claimantLabel} is</span>
                     <button className={`fp-chip ${t ? 'on' : ''}`} onClick={() => setSheet({ k: 'trait', i })}>
-                      {t ? `${t.icon} ${t.label}` : 'Pick trait'}
+                      {t ? `${t.icon} ${t.label}` : 'Pick a tag'}
                     </button>
                     <span className="fp-muted">→</span>
                     <button className="fp-chip on" onClick={() => setSheet({ k: 'action', i })}>
                       {ActionName(c.then)}
                     </button>
                   </div>
-                  <button className="fp-btn" style={{ padding: 0 }} aria-label={`Clause ${i + 1} options`} onClick={() => setSheet({ k: 'menu', i })}>
+                  <button className="fp-btn" style={{ padding: 0 }} aria-label={`Rule ${i + 1} options`} onClick={() => setSheet({ k: 'menu', i })}>
                     <EllipsisVertical size={18} />
                   </button>
                 </div>
               );
             })}
-            <div className="fp-row">
-              <span className="fp-muted">Otherwise:</span>
-              <button className="fp-chip on" onClick={() => setSheet({ k: 'fallback' })}>
-                {fallback === 'arrival' ? 'by arrival' : 'newest first'}
-              </button>
+            <div className="fp-muted" style={{ fontSize: 14 }}>
+              {FIRST_COME}
             </div>
           </div>
         )}
@@ -193,9 +175,9 @@ export const Draft = () => {
         <button
           className="fp-btn"
           style={{ width: '100%', marginTop: 12 }}
-          onClick={() => g.openReplay({ key: nextKey(), title: 'Tonight, as drafted', sim })}
+          onClick={() => g.openReplay({ key: nextKey(), title: 'Tonight, with your rule', sim })}
         >
-          <Play size={18} /> Run tonight
+          <Play size={18} /> Test tonight
         </button>
       </div>
 
@@ -203,19 +185,19 @@ export const Draft = () => {
       {!locked && (
         <div style={{ flex: 'none', padding: '8px 12px', borderTop: '1px solid var(--rule)', background: 'var(--paper-2)' }}>
           <div className="fp-label" style={{ marginBottom: 4 }}>
-            Tray
+            Add a rule
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 8, opacity: inkLeft <= 0 ? 0.45 : 1 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, opacity: inkLeft <= 0 ? 0.45 : 1 }}>
             {ACTIONS.map((a) => (
               <button key={a} className="fp-btn" style={{ minHeight: 44, fontSize: 14 }} onClick={() => add(a)}>
-                <Plus size={16} /> {ACTION_LABEL[a]}
+                <Plus size={16} /> {ActionName(a)}
               </button>
             ))}
           </div>
           <div style={{ marginTop: 8 }}>
             <HoldButton
-              label={problem || incomplete ? (problem ?? 'Pick every trait.') : 'Hold to sign'}
-              ariaLabel="Hold to sign your law"
+              label={problem || incomplete ? (problem ?? 'Pick every tag.') : 'Hold to lock in'}
+              ariaLabel="Hold to lock in your rule"
               disabled={!!problem || incomplete}
               onComplete={sign}
             />
@@ -225,12 +207,12 @@ export const Draft = () => {
       {locked && !g.readOnly && (
         <div style={{ flex: 'none', padding: '8px 12px', borderTop: '1px solid var(--rule)' }}>
           <button className="fp-btn fp-primary" style={{ width: '100%', minHeight: 56 }} onClick={() => g.go('breach')}>
-            <Lock size={16} /> Go breach
+            <Lock size={16} /> Cheat a rule
           </button>
         </div>
       )}
 
-      <BottomSheet open={sheet?.k === 'trait'} onClose={() => setSheet(null)} title="Pick a trait">
+      <BottomSheet open={sheet?.k === 'trait'} onClose={() => setSheet(null)} title="Pick a tag">
         <div style={{ display: 'grid', gap: 8 }}>
           {s.traits.map((t) => (
             <button
@@ -251,7 +233,7 @@ export const Draft = () => {
           ))}
         </div>
       </BottomSheet>
-      <BottomSheet open={sheet?.k === 'action'} onClose={() => setSheet(null)} title="Then they…">
+      <BottomSheet open={sheet?.k === 'action'} onClose={() => setSheet(null)} title="Then…">
         <div style={{ display: 'grid', gap: 8 }}>
           {ACTIONS.map((a) => (
             <button
@@ -262,12 +244,12 @@ export const Draft = () => {
                 setSheet(null);
               }}
             >
-              {ACTION_LABEL[a]}
+              {ActionName(a)}
             </button>
           ))}
         </div>
       </BottomSheet>
-      <BottomSheet open={sheet?.k === 'menu'} onClose={() => setSheet(null)} title="Clause">
+      <BottomSheet open={sheet?.k === 'menu'} onClose={() => setSheet(null)} title="Rule">
         <div style={{ display: 'grid', gap: 8 }}>
           <button className="fp-btn" disabled={!sheet || !('i' in sheet) || sheet.i === 0} onClick={() => { if (sheet && 'i' in sheet) move(sheet.i, -1); setSheet(null); }}>
             <ArrowUp size={18} /> Move up
@@ -280,32 +262,21 @@ export const Draft = () => {
           </button>
         </div>
       </BottomSheet>
-      <BottomSheet open={sheet?.k === 'fallback'} onClose={() => setSheet(null)} title="Otherwise">
-        <div style={{ display: 'grid', gap: 8 }}>
-          {(['arrival', 'reverseArrival'] as const).map((f) => (
-            <button key={f} className={`fp-btn ${fallback === f ? 'fp-primary' : ''}`} onClick={() => { g.setFallback(f); setSheet(null); }}>
-              {f === 'arrival' ? 'By arrival' : 'Newest first'}
-            </button>
-          ))}
-        </div>
-      </BottomSheet>
-      <BottomSheet open={sheet?.k === 'info'} onClose={() => setSheet(null)} title="Traits and mandate">
+      <BottomSheet open={sheet?.k === 'info'} onClose={() => setSheet(null)} title="Tags and points">
         <div style={{ display: 'grid', gap: 8 }}>
           {s.traits.map((t, i) => (
             <div key={t.id} className="fp-row">
               <span style={{ fontSize: 22 }}>{t.icon}</span>
               <span>
                 <b>{t.label}</b>
-                {i === 0 && ' ⚖ mandate'}
+                {i === 0 && ' ⚖'}
                 <span className="fp-muted" style={{ display: 'block', fontSize: 14 }}>
                   {t.blurb}
                 </span>
               </span>
             </div>
           ))}
-          <div className="fp-muted" style={{ fontSize: 14 }}>
-            Mandate: the {s.specialLabel} must go to {traitOf(s, s.mandate.specialTo)?.label}. Else lawsuit −{s.mandate.penalty}.
-          </div>
+          <PointsTable s={s} />
         </div>
       </BottomSheet>
     </div>

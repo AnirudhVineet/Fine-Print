@@ -40,34 +40,35 @@ export const Court = () => {
 
   const replay = (law: Law, breach: Parameters<typeof damage>[2], title: string) => {
     const d = damage(s, law, breach);
-    g.openReplay({ key: nextKey(), title, sim: d.sim, damage: d.damage });
+    g.openReplay({ key: nextKey(), title, sim: d.sim, damage: d.damage, optimal: d.optimal });
   };
   const v = c.verdict;
 
   return (
     <div style={{ height: '100%', overflowY: 'auto', overscrollBehavior: 'contain', padding: '4px 12px 16px' }}>
       {c.closed && v && (
-        <Section title="Verdict">
+        <Section title="Final results">
           <div className="fp-card" style={{ textAlign: 'center' }}>
             <Stamp kind="CASE CLOSED" />
             <div className="fp-display" style={{ fontSize: 28, fontWeight: 700, margin: '8px 0 0' }}>
               {v.myFinal ?? '—'}
             </div>
+            <div className="fp-muted" style={{ fontSize: 12 }}>Cheat-proof score</div>
             <div className="fp-muted" style={{ fontSize: 14 }}>
-              {v.myRank ? `Rank #${v.myRank} of ${v.total}` : `${v.total} laws filed`}
+              {v.myRank ? `Rank #${v.myRank} of ${v.total}` : `${v.total} rules filed`}
             </div>
             {v.worstAgainstMe && c.myLaw && (
               <button
                 className="fp-btn"
                 style={{ marginTop: 10 }}
-                onClick={() => v.worstAgainstMe && c.myLaw && replay(c.myLaw.law, v.worstAgainstMe, 'How they would have got you')}
+                onClick={() => v.worstAgainstMe && c.myLaw && replay(c.myLaw.law, v.worstAgainstMe, 'How they would have cheated you')}
               >
-                Here&apos;s how they&apos;d have gotten you
+                See how they&apos;d have cheated you
               </button>
             )}
           </div>
           <div className="fp-label" style={{ margin: '12px 0 6px' }}>
-            Top makers
+            Best rules
           </div>
           <div style={{ display: 'grid', gap: 8 }}>
             {v.makers.map((m) => (
@@ -83,24 +84,24 @@ export const Court = () => {
       )}
 
       {!c.closed && (
-        <Section title="Your law">
+        <Section title="Your rule">
           {c.myLaw ? (
             <div className="fp-card">
               <div className="fp-row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                <b>Yield {c.myLaw.yield}</b>
+                <b>Score {c.myLaw.yield}</b>
                 <span className="fp-muted">
-                  <Lock size={14} style={{ display: 'inline' }} /> Ironclad: sealed
+                  <Lock size={14} style={{ display: 'inline' }} /> Cheat-proof score: revealed tomorrow
                 </span>
               </div>
               <LawView s={s} law={c.myLaw.law} />
             </div>
           ) : (
-            <div className="fp-card fp-muted">No law signed yet.</div>
+            <div className="fp-card fp-muted">No rule locked in yet.</div>
           )}
         </Section>
       )}
 
-      <Section title={`Breaches on your law (${c.breachesOnMine.length})`}>
+      <Section title={`Cheats on your rule (${c.breachesOnMine.length})`}>
         {c.breachesOnMine.length === 0 ? (
           <div className="fp-muted">None yet. Suspicious.</div>
         ) : (
@@ -110,7 +111,7 @@ export const Court = () => {
                 key={i}
                 className="fp-btn"
                 style={{ justifyContent: 'space-between' }}
-                onClick={() => (c.myLaw ? replay(c.myLaw.law, b.breach, `Breach by u/${b.hunter}`) : toast('No law on file.'))}
+                onClick={() => (c.myLaw ? replay(c.myLaw.law, b.breach, `Cheat by u/${b.hunter}`) : toast('No rule on file.'))}
               >
                 <span>u/{b.hunter}</span>
                 <span className="fp-display">−{b.damage} ▶</span>
@@ -120,7 +121,7 @@ export const Court = () => {
         )}
       </Section>
 
-      <Section title="Hunters">
+      <Section title="Top cheaters">
         <div className="fp-card" style={{ display: 'grid', gap: 4 }}>
           {c.hunters.map((h) => (
             <div key={h.rank} className="fp-row" style={{ justifyContent: 'space-between' }}>
@@ -133,9 +134,9 @@ export const Court = () => {
         </div>
       </Section>
 
-      <Section title="Precedents">
+      <Section title="Loopholes">
         {c.precedents.length === 0 ? (
-          <div className="fp-muted">None filed.</div>
+          <div className="fp-muted">None found.</div>
         ) : (
           <div style={{ display: 'grid', gap: 8 }}>
             {c.precedents.map((p) => (

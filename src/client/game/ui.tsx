@@ -1,15 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { Action, Claimant, Law, Scenario } from '../../shared/types';
-import { describeClause } from './engine';
+import { RULE_ACTIONS, type Action, type Claimant, type Clause, type Law, type Scenario } from '../../shared/types';
 import { useReducedMotion } from '../kit/hooks';
 
-export const ACTION_LABEL: Record<Action, string> = {
-  first: 'Go first',
-  special: 'Special',
-  last: 'Go last',
-  turnAway: 'Turn away',
-};
-export const ACTIONS: Action[] = ['first', 'special', 'last', 'turnAway'];
+export const ACTIONS: Action[] = RULE_ACTIONS as Action[];
+export const actionLabel = (s: Scenario, a: Action): string =>
+  a === 'first' ? 'Let in first' : a === 'special' ? `Give the ${s.specialLabel}` : 'Turn away';
 
 export const traitOf = (s: Scenario, id: string) => s.traits.find((t) => t.id === id);
 
@@ -26,7 +21,7 @@ export const Token = ({
   pop?: boolean;
 }) => {
   const icons = c.traits.map((t) => traitOf(s, t)?.icon ?? '?');
-  const label = `${s.claimantLabel}${c.troublemaker ? ' (weasel)' : ''}: ${
+  const label = `${s.claimantLabel}${c.troublemaker ? ' (fake guest)' : ''}: ${
     c.traits.map((t) => traitOf(s, t)?.label ?? t).join(', ') || 'no traits'
   }`;
   const Tag = onClick ? 'button' : 'span';
@@ -48,23 +43,58 @@ export const Token = ({
   );
 };
 
-export const SubpoenaDots = ({ left, total = 5 }: { left: number; total?: number }) => (
-  <span aria-label={`${left} of ${total} subpoenas left`} style={{ letterSpacing: 2 }}>
+export const CheatDots = ({ left, total = 5 }: { left: number; total?: number }) => (
+  <span aria-label={`${left} of ${total} cheats left`} style={{ letterSpacing: 2 }}>
     {Array.from({ length: total }, (_, i) => (i < left ? '●' : '○')).join('')}
   </span>
 );
 
-/** Law as a short list of clauses. */
+/** One rule as a plain sentence. */
+export const ruleText = (s: Scenario, c: Clause): string => {
+  const t = traitOf(s, c.if);
+  return `If ${s.claimantLabel} is ${t ? `${t.icon} ${t.label}` : '?'} → ${actionLabel(s, c.then)}`;
+};
+
+export const FIRST_COME = 'Everyone else: first come, first served.';
+
+/** Rules as plain sentences. */
 export const LawView = ({ s, law }: { s: Scenario; law: Law }) => (
   <div className="fp-display" style={{ fontSize: 14, lineHeight: 1.6 }}>
     {law.clauses.map((c, i) => (
-      <div key={i}>
-        §{i + 1} {describeClause(s, c)}
-      </div>
+      <div key={i}>{ruleText(s, c)}</div>
     ))}
-    <div className="fp-muted">Otherwise: {law.fallback === 'arrival' ? 'arrival' : 'reverse arrival'}</div>
+    <div className="fp-muted">{FIRST_COME}</div>
   </div>
 );
+
+/** Compact per-tag +/- values. */
+export const TagLegend = ({ s, onTap }: { s: Scenario; onTap?: () => void }) => (
+  <div className="fp-row" style={{ flexWrap: 'wrap', gap: 6 }}>
+    {s.traits.map((t) => (
+      <button key={t.id} className="fp-chip" style={{ fontSize: 13 }} onClick={onTap} aria-label={`${t.label}: +${s.values.perTrait[t.id] ?? 0} if seated, minus ${s.values.turnAwayPenalty[t.id] ?? 0} if turned away`}>
+        {t.icon} +{s.values.perTrait[t.id] ?? 0} / −{s.values.turnAwayPenalty[t.id] ?? 0}
+      </button>
+    ))}
+  </div>
+);
+
+/** Points table generated from the scenario. */
+export const PointsTable = ({ s }: { s: Scenario }) => {
+  const m = traitOf(s, s.mandate.specialTo);
+  return (
+    <div className="fp-display" style={{ fontSize: 14, lineHeight: 1.7 }}>
+      <div>+{s.values.filled} per {s.claimantLabel} seated</div>
+      {s.traits.map((t) => (
+        <div key={t.id}>
+          {t.icon} {t.label}: +{s.values.perTrait[t.id] ?? 0} if seated, −{s.values.turnAwayPenalty[t.id] ?? 0} if turned away
+        </div>
+      ))}
+      <div>
+        ⚖ −{s.mandate.penalty} if a {m?.icon} {s.claimantLabel} doesn&apos;t get the {s.specialLabel}
+      </div>
+    </div>
+  );
+};
 
 let seq = 0;
 export const nextKey = (): string => `k${++seq}`;

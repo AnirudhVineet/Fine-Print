@@ -26,7 +26,7 @@ import type {
   SkinId,
   WordList,
 } from '../shared/types';
-import { SUBPOENAS_PER_DAY } from '../shared/types';
+import { CUT_POSITION, SUBPOENAS_PER_DAY } from '../shared/types';
 import { damage } from './game/engine';
 
 const q = new URLSearchParams(location.search);
@@ -56,7 +56,7 @@ const gate = async <T>(key: string, v: () => T): Promise<T> => {
   return delay(v());
 };
 
-const initialLaw: Law = { clauses: [{ if: tid(3), then: 'first' }, { if: tid(1), then: 'first' }], fallback: 'arrival' };
+const initialLaw: Law = { clauses: [{ if: tid(3), then: 'first' }], fallback: 'arrival' };
 const st = {
   signed: MOCK === 'signed' || MOCK === 'nosub' || closed,
   subpoenas: MOCK === 'nosub' ? 0 : MOCK === 'signed' ? 3 : SUBPOENAS_PER_DAY,
@@ -131,10 +131,10 @@ const deckLaws = (): LawCard[] => {
   });
   return [
     mk(0, { clauses: [{ if: tid(3), then: 'first' }], fallback: 'arrival' }, null, 0),
-    mk(1, { clauses: [{ if: tid(0), then: 'special' }, { if: tid(1), then: 'first' }], fallback: 'arrival' }, names[0]!, 0),
-    mk(2, { clauses: [{ if: tid(2), then: 'first' }, { if: tid(4), then: 'last' }], fallback: 'reverseArrival' }, names[2]!, 1),
-    mk(3, { clauses: [{ if: tid(4), then: 'turnAway' }, { if: tid(3), then: 'first' }, { if: tid(1), then: 'first' }], fallback: 'arrival' }, names[3]!, 2),
-    mk(4, { clauses: [{ if: tid(1), then: 'special' }], fallback: 'reverseArrival' }, null, 0),
+    mk(1, { clauses: [{ if: tid(0), then: 'special' }], fallback: 'arrival' }, names[0]!, 0),
+    mk(2, { clauses: [{ if: tid(2), then: 'first' }], fallback: 'arrival' }, names[2]!, 1),
+    mk(3, { clauses: [{ if: tid(4), then: 'turnAway' }, { if: tid(1), then: 'first' }], fallback: 'arrival' }, names[3]!, 2),
+    mk(4, { clauses: [{ if: tid(1), then: 'special' }], fallback: 'arrival' }, null, 0),
   ];
 };
 export const deck = (): Promise<DeckResponse> => gate('deck', () => ({ laws: deckLaws() }));
@@ -179,7 +179,7 @@ export const onboarded = (): Promise<{ ok: true }> =>
     return { ok: true } as const;
   });
 
-const bre = (tm: string[][], position: number): Breach => ({ troublemakers: tm, position });
+const bre = (tm: string[][]): Breach => ({ troublemakers: tm, position: CUT_POSITION });
 export const court = (_day?: number): Promise<CourtResponse> =>
   gate('court', () => ({
     day: DAY,
@@ -189,15 +189,15 @@ export const court = (_day?: number): Promise<CourtResponse> =>
     myLaw: st.signed ? myCard() : null,
     breachesOnMine: st.signed
       ? [
-          { hunter: 'kit', damage: 38, breach: bre([[tid(3)], [tid(3)], [tid(3)]], 0) },
-          { hunter: 'quill9', damage: 25, breach: bre([[tid(1), tid(2)]], 2) },
-          { hunter: 'bob_the_clerk', damage: 12, breach: bre([[tid(4)], [tid(4)]], 5) },
+          { hunter: 'kit', damage: 38, breach: bre([[tid(3)], [tid(3)], [tid(3)]]) },
+          { hunter: 'quill9', damage: 25, breach: bre([[tid(1)], [tid(2)]]) },
+          { hunter: 'bob_the_clerk', damage: 12, breach: bre([[tid(4)], [tid(4)]]) },
         ]
       : [],
     hunters: names.map((n, i) => ({ rank: i + 1, username: n, score: 140 - i * 22 })),
     precedents: [
-      { signature: 'a1b2c3d4', name: 'The Moneybags Rush', finder: 'kit', example: bre([[tid(3)], [tid(3)], [tid(3)]], 0), firstDamage: 38 },
-      { signature: 'e5f60718', name: null, finder: 'quill9', example: bre([[tid(1), tid(2)]], 2), firstDamage: 25 },
+      { signature: 'a1b2c3d4', name: 'The Moneybags Rush', finder: 'kit', example: bre([[tid(3)], [tid(3)], [tid(3)]]), firstDamage: 38 },
+      { signature: 'e5f60718', name: null, finder: 'quill9', example: bre([[tid(1)], [tid(2)]]), firstDamage: 25 },
     ],
     verdict: COURT_CLOSED
       ? {
@@ -205,7 +205,7 @@ export const court = (_day?: number): Promise<CourtResponse> =>
           myFinal: 31,
           myRank: 41,
           total: 412,
-          worstAgainstMe: bre([[tid(3)], [tid(3)], [tid(3)]], 0),
+          worstAgainstMe: bre([[tid(3)], [tid(3)], [tid(3)]]),
         }
       : null,
     stats: st.signed ? { streak: 3, bestRank: 12, named: st.named ? 2 : 1 } : null,

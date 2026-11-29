@@ -77,11 +77,11 @@ const render = (d: InlineResponse): void => {
     body.append(
       h('div', 'fp-row', h('span', 'fp-label', `Case Nº ${d.caseNo} · closed`)),
       title,
-      line(v?.topMaker ? `Top law: u/${v.topMaker.username}  +${v.topMaker.final}` : 'No top law.'),
-      line(v?.precedent ? `Precedent: "${v.precedent.name}" — u/${v.precedent.finder}` : 'No precedent named.', true),
-      line(v?.myRank ? `You: #${v.myRank} of ${v.total}` : `${v?.total ?? 0} laws filed.`),
+      line(v?.topMaker ? `Best rule: u/${v.topMaker.username}  +${v.topMaker.final}` : 'No best rule.'),
+      line(v?.precedent ? `Loophole: "${v.precedent.name}" — u/${v.precedent.finder}` : 'No loophole named.', true),
+      line(v?.myRank ? `You: #${v.myRank} of ${v.total}` : `${v?.total ?? 0} rules filed.`),
     );
-    mount(body, btn('See verdict', true, expand), btn("Today's case →", false, expand));
+    mount(body, btn('See results', true, expand), btn("Today's case →", false, expand));
     return;
   }
 
@@ -93,29 +93,29 @@ const render = (d: InlineResponse): void => {
   }
 
   if (!me) {
-    body.append(head(stamp, countdown), title, line(s ? `${s.resources.normal} ${s.normalLabel}s · ${s.baseQueue.length} ${s.claimantLabel}s · 1 weasel 🦦` : ''), preview, line(`${d.counts.laws} laws · ${d.counts.breaches} breaches`, true));
-    mount(body, btn('Log in to sign', true, expand), btn('Peek at the case →', false, expand));
+    body.append(head(stamp, countdown), title, line(s ? `${s.resources.normal} ${s.normalLabel}s · ${s.baseQueue.length} ${s.claimantLabel}s · 1 fake guest 🦦` : ''), preview, line(`${d.counts.laws} rules · ${d.counts.breaches} cheats`, true));
+    mount(body, btn('Log in to play', true, expand), btn("See today's case →", false, expand));
     return;
   }
   if (me.signed) {
     body.append(
       head(stamp, countdown),
-      h('div', 'fp-display', 'Your law ✒ signed'),
-      line(`⚠ ${me.breachesOnMyLaw} breaches so far`),
-      line(`Subpoenas left: ${dots(me.subpoenasLeft)}`),
+      h('div', 'fp-display', 'Your rule ✒ locked in'),
+      line(`⚠ ${me.breachesOnMyLaw} cheats on it so far`),
+      line(`Cheats left: ${dots(me.subpoenasLeft)}`),
       line(`🔥 streak ${me.streak}`, true),
     );
-    mount(body, btn('🦦 Keep breaching', true, expand), btn('Watch your breaches →', false, expand));
+    mount(body, btn('🦦 Cheat a rule →', true, expand), btn('See your results →', false, expand));
     return;
   }
   body.append(
     head(stamp, countdown),
     title,
-    line(s ? `${s.resources.normal} ${s.normalLabel}s · ${s.baseQueue.length} ${s.claimantLabel}s · 1 weasel 🦦` : ''),
+    line(s ? `${s.resources.normal} ${s.normalLabel}s · ${s.baseQueue.length} ${s.claimantLabel}s · 1 fake guest 🦦` : ''),
     preview,
-    line(`${d.counts.laws} laws · ${d.counts.breaches} breaches`, true),
+    line(`${d.counts.laws} rules · ${d.counts.breaches} cheats`, true),
   );
-  mount(body, btn('✒ Draft your law', true, expand), btn('Breach a house law →', false, expand));
+  mount(body, btn('✒ Write your rule', true, expand), btn('🦦 Cheat a rule →', false, expand));
 };
 
 const load = (): void => {

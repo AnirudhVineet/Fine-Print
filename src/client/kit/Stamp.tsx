@@ -1,9 +1,10 @@
-export type StampKind = 'SIGNED' | 'APPROVED' | 'LAWSUIT' | 'OVERRULED' | 'CASE CLOSED';
+export type StampKind = 'LOCKED IN' | 'APPROVED' | 'LAWSUIT' | 'LOOPHOLE' | 'RULE HELD' | 'CASE CLOSED';
 const tone: Record<StampKind, string> = {
-  SIGNED: 'blue',
+  'LOCKED IN': 'blue',
   APPROVED: 'ok',
   LAWSUIT: '',
-  OVERRULED: 'gold',
+  LOOPHOLE: '',
+  'RULE HELD': 'gold',
   'CASE CLOSED': '',
 };
 /** CSS-only rubber stamp (works in the inline bundle too). */

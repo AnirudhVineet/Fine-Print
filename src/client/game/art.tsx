@@ -1,6 +1,6 @@
 /** Code-made art. A grinning weasel troublemaker, original to Fine Print. */
 export const Weasel = ({ size = 64, grin = true }: { size?: number; grin?: boolean }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Weasel">
+  <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Fake guest">
     <ellipse cx="32" cy="58" rx="18" ry="4" fill="currentColor" opacity=".12" />
     <circle cx="16" cy="18" r="7" fill="#a8743f" />
     <circle cx="48" cy="18" r="7" fill="#a8743f" />

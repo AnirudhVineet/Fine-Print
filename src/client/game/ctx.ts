@@ -3,7 +3,7 @@ import type { Action, CaseResponse, Fallback, LawCard, MeSummary, Scenario, SimR
 
 export type Tab = 'draft' | 'breach' | 'court';
 export type DraftClause = { if: TraitId | null; then: Action };
-export type ReplayReq = { key: string; title: string; sim: SimResult; damage?: number; onDone?: () => void };
+export type ReplayReq = { key: string; title: string; sim: SimResult; damage?: number; optimal?: number; onDone?: () => void };
 
 export type Game = {
   scenario: Scenario;

@@ -13,19 +13,19 @@ export const DayEnd = () => {
         <Weasel size={56} />
       </div>
       <div className="fp-display" style={{ fontWeight: 700 }}>
-        Out of subpoenas.
+        Out of cheats.
       </div>
       <div className="fp-muted" style={{ fontSize: 14, margin: '6px 0' }}>
-        Hunter points: {g.hunterPoints} · Streak: {g.streak}
+        Cheat points: {g.hunterPoints} · Streak: {g.streak}
       </div>
       <div className="fp-display" style={{ fontSize: 24 }}>
         {c.text}
       </div>
       <div className="fp-muted" style={{ fontSize: 14, marginBottom: 12 }}>
-        Come back for the verdict.
+        Come back for final results.
       </div>
       <button className="fp-btn" onClick={() => g.go('court')}>
-        See your court
+        See results
       </button>
     </div>
   );

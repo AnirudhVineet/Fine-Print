@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flame, Gavel, PenLine, Swords } from 'lucide-react';
+import { CircleHelp, Flame, Gavel, PenLine, Swords } from 'lucide-react';
 import { navigateTo } from '@devvit/web/client';
 import { scenarioById } from '../../shared/scenarios';
 import type { LawCard, MeSummary } from '../../shared/types';
@@ -12,19 +12,21 @@ import { Breach } from './Breach';
 import { Court } from './Court';
 import { GameCtx, type DraftClause, type Game, type ReplayReq, type Tab } from './ctx';
 import { Draft } from './Draft';
+import { HowTo } from './Help';
 import { Onboarding } from './Onboarding';
 import { Replay } from './Replay';
 import { useAsync } from './ui';
 import type { CaseResponse, Fallback, Scenario } from '../../shared/types';
 
 const TABS: TabDef<Tab>[] = [
-  { id: 'draft', label: 'Draft', icon: <PenLine size={20} /> },
-  { id: 'breach', label: 'Breach', icon: <Swords size={20} /> },
-  { id: 'court', label: 'Court', icon: <Gavel size={20} /> },
+  { id: 'draft', label: 'Write', icon: <PenLine size={20} /> },
+  { id: 'breach', label: 'Cheat', icon: <Swords size={20} /> },
+  { id: 'court', label: 'Results', icon: <Gavel size={20} /> },
 ];
 
 const Header = ({ caseData, scenario, streak }: { caseData: CaseResponse; scenario: Scenario; streak: number }) => {
   const c = useCountdown(caseData.msToRollover);
+  const [help, setHelp] = useState(false);
   return (
     <header className="fp-row" style={{ height: 44, padding: '0 12px', justifyContent: 'space-between', flex: 'none' }}>
       <div style={{ minWidth: 0 }}>
@@ -42,7 +44,11 @@ const Header = ({ caseData, scenario, streak }: { caseData: CaseResponse; scenar
           <Flame size={16} />
           {streak}
         </span>
+        <button className="fp-btn" style={{ padding: 0, minWidth: 44 }} aria-label="How to play" onClick={() => setHelp(true)}>
+          <CircleHelp size={22} />
+        </button>
       </div>
+      <HowTo open={help} onClose={() => setHelp(false)} />
     </header>
   );
 };

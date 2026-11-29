@@ -65,7 +65,7 @@ export const Naming = ({ signature, open, onClose }: { signature: string | null;
     api.name({ signature, adjective: adj, noun }).then(
       (r) => {
         setBusy(false);
-        toast(`Filed: ${r.name}`);
+        toast(`Saved: ${r.name}`);
         onClose(r.name);
       },
       () => {
@@ -84,7 +84,7 @@ export const Naming = ({ signature, open, onClose }: { signature: string | null;
         <Wheel label="Noun" words={w?.nouns ?? []} idx={n} onPick={setN} />
       </div>
       <button className="fp-btn fp-primary" style={{ width: '100%', minHeight: 56, marginTop: 12 }} disabled={busy || !w} onClick={file}>
-        File the precedent
+        Save the loophole
       </button>
     </BottomSheet>
   );
