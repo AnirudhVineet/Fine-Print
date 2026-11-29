@@ -108,12 +108,12 @@
   },
   "budget": {
     "slots": 3,
-    "traitsPer": 2
+    "traitsPer": 1
   },
   "ink": 3,
   "difficulty": 1,
   "par": {
-    "bestFinal": 46,
+    "bestFinal": 55,
     "bestYield": 74
   }
 }

@@ -11,11 +11,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Action, Fallback, Law, Scenario } from '../src/shared/types';
+import { RULE_ACTIONS } from '../src/shared/types';
 import { scenarioSchema } from '../src/shared/scenarios/schema';
 import { audit, buildQueue, houseLaws, lawYield, oneClauseLaws } from '../src/shared/engine';
 
-const ACTIONS: Action[] = ['first', 'special', 'last', 'turnAway'];
-const FALLBACKS: Fallback[] = ['arrival', 'reverseArrival'];
+const ACTIONS: readonly Action[] = RULE_ACTIONS;
+const FALLBACKS: Fallback[] = ['arrival'];
 const TOP_AUDIT = 60;
 const SAMPLE_LAWS = 150;
 

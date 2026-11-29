@@ -35,7 +35,7 @@ export const scenarioSchema = z
       turnAwayPenalty: z.record(z.string(), nonNeg),
     }),
     mandate: z.object({ specialTo: traitId, penalty: nonNeg }),
-    budget: z.object({ slots: z.literal(3), traitsPer: z.literal(2) }),
+    budget: z.object({ slots: z.literal(3), traitsPer: z.literal(1) }),
     ink: z.union([z.literal(2), z.literal(3), z.literal(4)]),
     difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     par: z.object({ bestFinal: z.number().int(), bestYield: z.number().int() }).optional(),

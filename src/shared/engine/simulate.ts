@@ -1,8 +1,9 @@
 import type { Breach, Claimant, Law, Placement, Scenario, SimResult, TraceStep } from '../types';
+import { CUT_POSITION, RULE_ACTIONS } from '../types';
 import { compile, compileLaw, maskOf, type Compiled, type CompiledLaw } from './compile';
 
-const FALLBACKS = ['arrival', 'reverseArrival'];
-const ACTIONS = ['first', 'special', 'last', 'turnAway'];
+const FALLBACKS = ['arrival'];
+const ACTIONS: readonly string[] = RULE_ACTIONS;
 
 export const validateLaw = (s: Scenario, law: Law): string | null => {
   if (!law || !Array.isArray(law.clauses)) return 'malformed law';
@@ -35,8 +36,8 @@ export const validateBreach = (s: Scenario, b: Breach): string | null => {
       seen.add(t);
     }
   }
-  if (!Number.isInteger(b.position) || b.position < 0 || b.position > s.baseQueue.length) {
-    return 'position out of range';
+  if (b.position !== CUT_POSITION) {
+    return 'fake guests must cut to the front';
   }
   return null;
 };

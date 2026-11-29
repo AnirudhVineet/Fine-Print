@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { Action, Breach, Claimant, Fallback, Law, Scenario } from '../types';
+import { RULE_ACTIONS } from '../types';
 import { SCENARIOS } from '../scenarios';
 import {
   audit,
@@ -21,8 +22,8 @@ import {
 import { compile, compileLaw, maskOf } from './compile';
 import { fastScore } from './simulate';
 
-const ACTIONS: Action[] = ['first', 'special', 'last', 'turnAway'];
-const FALLBACKS: Fallback[] = ['arrival', 'reverseArrival'];
+const ACTIONS: Action[] = [...RULE_ACTIONS];
+const FALLBACKS: Fallback[] = ['arrival'];
 const inn = SCENARIOS[0]!;
 
 const lawArb = (s: Scenario) =>
@@ -46,7 +47,7 @@ const traitsArb = (s: Scenario) =>
 const breachArb = (s: Scenario): fc.Arbitrary<Breach> =>
   fc.record({
     troublemakers: fc.array(traitsArb(s), { minLength: 1, maxLength: s.budget.slots }),
-    position: fc.integer({ min: 0, max: s.baseQueue.length }),
+    position: fc.constant(0),
   });
 
 const queueArb = (s: Scenario): fc.Arbitrary<Claimant[]> =>
@@ -206,7 +207,9 @@ describe('rules', () => {
     expect(validateBreach(inn, { troublemakers: [[t[0]!]], position: 99 })).not.toBeNull();
     expect(validateBreach(inn, { troublemakers: [[t[0]!]], position: 2.5 })).not.toBeNull();
     expect(validateBreach(inn, { troublemakers: [[t[0]!, t[1]!, t[2]!]], position: 0 })).not.toBeNull();
-    expect(validateBreach(inn, { troublemakers: [[t[0]!, t[1]!]], position: 6 })).toBeNull();
+    expect(validateBreach(inn, { troublemakers: [[t[0]!, t[1]!]], position: 0 })).not.toBeNull(); // 1 tag max
+    expect(validateBreach(inn, { troublemakers: [[t[0]!]], position: 3 })).not.toBeNull(); // must cut to front
+    expect(validateBreach(inn, { troublemakers: [[t[0]!], [t[1]!]], position: 0 })).toBeNull();
   });
 
   it('buildQueue inserts the block and renumbers', () => {

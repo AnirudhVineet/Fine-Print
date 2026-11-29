@@ -49,7 +49,7 @@ describe('handlers', () => {
     const a = await postSign(mk(st, 'ana'), weakLaw);
     expect(a.myLaw.final).toBeNull();
     expect(a.streak).toBe(1);
-    const again = await postSign(mk(st, 'ana'), { clauses: [], fallback: 'reverseArrival' });
+    const again = await postSign(mk(st, 'ana'), { clauses: [], fallback: 'arrival' });
     expect(again.myLaw.law).toEqual(weakLaw);
     expect((await getInline(mk(st, 'ana'))).counts.laws).toBe(1);
   });

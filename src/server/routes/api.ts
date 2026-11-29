@@ -16,12 +16,12 @@ import { serverCtx } from '../core/post';
 
 const Trait = z.string().min(1).max(24);
 const LawZ = z.object({
-  clauses: z.array(z.object({ if: Trait, then: z.enum(['first', 'special', 'last', 'turnAway']) })).max(4),
-  fallback: z.enum(['arrival', 'reverseArrival']),
+  clauses: z.array(z.object({ if: Trait, then: z.enum(['first', 'special', 'turnAway']) })).max(4),
+  fallback: z.literal('arrival'),
 });
 const BreachZ = z.object({
-  troublemakers: z.array(z.array(Trait).min(1).max(2)).min(1).max(3),
-  position: z.number().int().min(0).max(12),
+  troublemakers: z.array(z.array(Trait).length(1)).min(1).max(3),
+  position: z.literal(0),
 });
 
 const run = async <T>(c: Context, fn: () => Promise<T>) => {

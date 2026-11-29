@@ -1,4 +1,5 @@
 import type { AuditResult, Breach, DamageResult, Law, Scenario, TraitId } from '../types';
+import { CUT_POSITION } from '../types';
 import { compile, compileLaw, type Compiled } from './compile';
 import { optimal, optimalMasks } from './optimal';
 import { buildQueue, fastScore, simulate } from './simulate';
@@ -64,7 +65,7 @@ export const audit = (s: Scenario, law: Law): AuditResult => {
       opt = optimalMasks(c, masks, n);
       c.optMemo.set(key, opt);
     }
-    for (let p = 0; p <= nb; p++) {
+    for (let p = CUT_POSITION; p <= CUT_POSITION; p++) {
       let w = 0;
       for (let i = 0; i < p; i++) masks[w++] = base[i]!;
       for (let k = 0; k < len; k++) masks[w++] = om[pick[k]!]!;

@@ -44,7 +44,7 @@ export type Scenario = {
     turnAwayPenalty: Record<TraitId, number>; // cost when a claimant with this trait is rejected
   };
   mandate: { specialTo: TraitId; penalty: number };
-  budget: { slots: 3; traitsPer: 2 };
+  budget: { slots: 3; traitsPer: 1 | 2 };
   ink: 2 | 3 | 4; // max clauses
   difficulty: 1 | 2 | 3;
   par?: { bestFinal: number; bestYield: number }; // written by the validator
@@ -228,3 +228,8 @@ export type CourtResponse = {
 export const SUBPOENAS_PER_DAY = 5;
 export const FIRST_FINDER_BONUS = 25;
 export const DECK_SIZE = 5;
+
+/** Simple mode: rules may only use these actions; fallback is always 'arrival'. */
+export const RULE_ACTIONS: readonly Action[] = ['first', 'special', 'turnAway'];
+/** Simple mode: fake guests always cut to the very front of the line. */
+export const CUT_POSITION = 0;

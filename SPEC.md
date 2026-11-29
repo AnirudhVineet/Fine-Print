@@ -523,3 +523,37 @@ userday:{day}:{uid}         hash  subpoenasUsed, hunterPoints
   - **Redis:** 100 MB for unpublished apps; transactions time out after 5 s; no pipelining.
   - **Storage and messaging:** `postData` holds 2 KB; realtime messages up to 1 MB, 100 per second.
   - **Scheduler:** at most 10 recurring jobs.
+
+---
+
+## 13. SIMPLE MODE (2026-11-30, supersedes conflicting parts of §3–§4)
+
+Playtest showed the concept was too complex. Rules are now:
+- **Rule actions:** only `first` ("Let in first"), `special` ("Give the {specialLabel}"), `turnAway` ("Turn away"). No `last`. Fallback is always `arrival` ("Everyone else: first come, first served") — no fallback picker. Constants: `RULE_ACTIONS`, in types.ts.
+- **Cheating:** up to 3 fake guests, **1 tag each**, who always **cut to the front** of the line (`position` is always `CUT_POSITION` = 0). No position picker, no tag pairs.
+- **House laws** are 3 varied 1-rule laws (different tags/actions).
+
+**Player-facing vocabulary** (use everywhere in UI copy; code identifiers stay as-is):
+| Code | UI word |
+|---|---|
+| law | **rule** ("your rule", "The House's rule") |
+| Draft tab | **Write** |
+| Breach tab | **Cheat** |
+| Court tab | **Results** |
+| yield | **Score** ("Tonight's score") |
+| damage | **Damage** ("cost the innkeeper N points") |
+| subpoenas | **cheats left** |
+| troublemaker | **fake guest** 🦦 |
+| ironclad / final | **Cheat-proof score** = Score − worst damage |
+| loophole / precedent | **loophole** |
+
+**Explaining the game (the #1 priority):**
+1. **3-card intro** (first visit, skippable, before the onboarding cheat):
+   - "4 rooms. 6 guests. You decide who gets in." (show resource row + queue tokens)
+   - "Others sneak in fake guests 🦦 to break your rule."
+   - "Best rule: scores high and can't be cheated."
+2. **"?" button** in the header → bottom sheet "How to play": the 3 lines above, then a **points table built from the scenario** (per tag: "+X if seated", "−Y if turned away"; "+filled per guest seated"; "⚖ −penalty if a {mandate icon} guest doesn't get the {specialLabel}"), then "Your final = Score − the worst cheat anyone could find. Revealed tomorrow."
+3. **Write screen:** each rule reads as a plain sentence: "If guest is 🎫 Reservation → Let in first". Under the rules, a fixed line "Everyone else: first come, first served." A compact legend chip row showing each tag's +/− values (tap a tag → its info).
+4. **Every replay end card** shows a plain breakdown: "Seated 4 guests +76", "Turned away 🎫 −12", "⚖ Lawsuit −25", total. For cheats also: "A perfect innkeeper would score X. This rule scored Y. Damage: X−Y."
+5. **Cheat screen** header line: "Add fake guests. They cut to the front. Make the rule fail." Each fake-guest slot = pick ONE tag.
+6. Onboarding coach marks updated to the new flow (pick a tag for fake guest 1 → add two more → Cheat!).
