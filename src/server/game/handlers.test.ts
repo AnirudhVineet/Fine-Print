@@ -130,4 +130,15 @@ describe('handlers', () => {
     expect((await getCase(ctx)).todayPostUrl).toBe('https://reddit.test/t3_new');
     await expect(postSign(ctx, weakLaw)).rejects.toThrow('Case closed.');
   });
+
+  it('court works on an empty day and for a player with no cheats against them', async () => {
+    const st = new MemoryStore();
+    const empty = await getCourt(mk(st, 'ana'), null);
+    expect(empty.precedents).toEqual([]);
+    await postSign(mk(st, 'ana'), weakLaw);
+    const signedNoCheats = await getCourt(mk(st, 'ana'), null);
+    expect(signedNoCheats.breachesOnMine).toEqual([]);
+    const closed = await getCourt(mk(st, 'ana', NOW + 86_400_000), DAY);
+    expect(closed.verdict?.myRank).toBe(1);
+  });
 });

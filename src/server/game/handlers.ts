@@ -27,7 +27,7 @@ import {
   validateBreach,
   validateLaw,
 } from '../../shared/engine';
-import { liveStreak, nextStreak, rankOf, topN, type Store } from '../kit/store';
+import { hMGetSafe, liveStreak, nextStreak, rankOf, topN, type Store } from '../kit/store';
 import { K } from './keys';
 
 export class HttpError extends Error {
@@ -353,7 +353,7 @@ export const getCourt = async (ctx: Ctx, dayParam: number | null): Promise<Court
   let breachesOnMine: CourtResponse['breachesOnMine'] = [];
   if (uid && myLaw) {
     const top = await topN(ctx.store, K.breachesOn(day, uid), 10);
-    const inputs = await ctx.store.hMGet(K.breachInputs(day, uid), top.map((r) => r.member));
+    const inputs = await hMGetSafe(ctx.store, K.breachInputs(day, uid), top.map((r) => r.member));
     breachesOnMine = top.flatMap((r, i) => {
       const raw = inputs[i];
       if (!raw) return [];
@@ -364,8 +364,8 @@ export const getCourt = async (ctx: Ctx, dayParam: number | null): Promise<Court
 
   const sigs = sigRows.map((r) => r.member);
   const [sigRaw, names] = await Promise.all([
-    ctx.store.hMGet(K.sig(day), sigs),
-    ctx.store.hMGet(K.sigName(day), sigs),
+    hMGetSafe(ctx.store, K.sig(day), sigs),
+    hMGetSafe(ctx.store, K.sigName(day), sigs),
   ]);
   const precedents: Precedent[] = sigs.flatMap((s, i) => {
     const raw = sigRaw[i];

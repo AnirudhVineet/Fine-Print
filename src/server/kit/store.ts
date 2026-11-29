@@ -54,6 +54,8 @@ export class MemoryStore implements Store {
     return this.hashes.get(key)?.get(field);
   }
   async hMGet(key: string, fields: string[]) {
+    // Mirror real Redis: HMGET with no fields is an error.
+    if (fields.length === 0) throw new Error('3 INVALID_ARGUMENT: HMGET requires at least one field');
     return fields.map((f) => this.hashes.get(key)?.get(f) ?? null);
   }
   async hGetAll(key: string) {
@@ -110,6 +112,10 @@ export class MemoryStore implements Store {
     return all.slice(start, end + 1);
   }
 }
+
+/** HMGET that tolerates an empty field list (real Redis rejects it). */
+export const hMGetSafe = async (store: Store, key: string, fields: string[]): Promise<(string | null)[]> =>
+  fields.length === 0 ? [] : store.hMGet(key, fields);
 
 /** Top-N leaderboard rows (rank 1-based, highest score first). */
 export const topN = async (store: Store, key: string, n: number) =>
