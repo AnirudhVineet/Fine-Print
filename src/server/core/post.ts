@@ -1,6 +1,6 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import { caseNumber } from '../../shared/day';
-import { scenarioForDay } from '../../shared/scenarios';
+import { scenarioForDay } from '../../shared/scenarios/today';
 import { K } from '../game/keys';
 import { today, type Ctx } from '../game/handlers';
 import { topN } from '../kit/store';

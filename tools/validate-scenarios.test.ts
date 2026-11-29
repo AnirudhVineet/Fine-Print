@@ -33,3 +33,20 @@ describe('daily twists', () => {
     expect(bad).toEqual([]);
   }, 60_000);
 });
+
+describe('daily random guests', () => {
+  it('first 40 days each get a validated random line, deterministic and resolvable by id', async () => {
+    const { scenarioForDay } = await import('../src/shared/scenarios/today');
+    const { scenarioById } = await import('../src/shared/scenarios');
+    const lines = new Set<string>();
+    for (let d = 0; d < 40; d++) {
+      const s = scenarioForDay(d);
+      expect(s.id).toMatch(/~d\d+\.\d+$/);
+      expect(validateScenario(s).ok).toBe(true);
+      expect(scenarioById(s.id)).toBe(s);
+      expect(s.traits[0]!.id).toBe(s.mandate.specialTo);
+      lines.add(JSON.stringify(s.baseQueue.map((q) => q.traits)));
+    }
+    expect(lines.size).toBeGreaterThan(30);
+  }, 60_000);
+});

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MemoryStore } from '../kit/store';
 import { dayStart } from '../../shared/day';
-import { scenarioForDay } from '../../shared/scenarios';
+import { scenarioForDay } from '../../shared/scenarios/today';
 import { audit, houseLaws } from '../../shared/engine';
 import { WORDS } from '../../shared/scenarios/words';
 import type { Law } from '../../shared/types';

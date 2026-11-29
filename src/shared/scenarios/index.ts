@@ -1,5 +1,6 @@
 import type { Scenario, TwistId } from '../types';
 import { TWIST_IDS, applyTwist } from './twists';
+import { dailyGuests } from './daily';
 import inn1 from './inn-1.json';
 import lifeboat1 from './lifeboat-1.json';
 import garage1 from './garage-1.json';
@@ -25,23 +26,31 @@ export const SCENARIOS: Scenario[] = [
   inn4, lifeboat4, garage4, cafeteria4,
 ] as Scenario[];
 
-const twisted = new Map<string, Scenario>();
+const built = new Map<string, Scenario>();
 
-/** Accepts base ids ('inn-1') and twisted ids ('inn-1~vip'). Twisted scenarios are memoized (engine caches by identity). */
+/**
+ * Resolves scenario ids:
+ *   'inn-1'                 base scenario (JSON)
+ *   'inn-1~vip'             base + twist
+ *   'inn-1~vip~d12.0'       base + today's random guests (day 12, attempt 0) + twist  ← what days use
+ * Built scenarios are memoized (the engine caches by object identity).
+ */
 export const scenarioById = (id: string): Scenario | undefined => {
-  const [baseId, twistId] = id.split('~');
+  const [baseId, twistId, roll] = id.split('~');
   const base = SCENARIOS.find((s) => s.id === baseId);
   if (!base || !twistId) return base;
   if (!TWIST_IDS.includes(twistId as TwistId)) return undefined;
-  let t = twisted.get(id);
-  if (!t) twisted.set(id, (t = applyTwist(base, twistId as TwistId)));
-  return t;
+  const hit = built.get(id);
+  if (hit) return hit;
+  let src = base;
+  if (roll) {
+    const m = /^d(-?\d+)\.(\d+)$/.exec(roll);
+    if (!m) return undefined;
+    src = dailyGuests(base, Number(m[1]), Number(m[2]));
+  }
+  const s = applyTwist(src, twistId as TwistId);
+  s.id = id;
+  built.set(id, s);
+  return s;
 };
 
-const mod = (a: number, n: number) => ((a % n) + n) % n;
-
-/** Today's scenario = base rotation (16) × twist rotation (5). */
-export const scenarioForDay = (day: number): Scenario => {
-  const base = SCENARIOS[mod(day, SCENARIOS.length)]!;
-  return scenarioById(`${base.id}~${TWIST_IDS[mod(day, TWIST_IDS.length)]!}`)!;
-};

@@ -16,7 +16,7 @@ import type {
 } from '../../shared/types';
 import { DECK_SIZE, FIRST_FINDER_BONUS, SUBPOENAS_PER_DAY } from '../../shared/types';
 import { caseNumber, dayIndex, msUntilRollover } from '../../shared/day';
-import { scenarioForDay } from '../../shared/scenarios';
+import { scenarioForDay } from '../../shared/scenarios/today';
 import { WORDS } from '../../shared/scenarios/words';
 import {
   damage,
