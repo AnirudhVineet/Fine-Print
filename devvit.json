@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "fine-print",
+  "name": "fine-print-game",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
