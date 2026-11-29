@@ -154,17 +154,20 @@ export const useAsync = <T,>(fn: () => Promise<T>, deps: unknown[]) => {
   };
 };
 
+/** Bump to reset everyone's local progress (matches server SEASON). */
+const LS_SEASON = 's1:';
+
 /** localStorage that never throws. */
 export const lsGet = (k: string): string | null => {
   try {
-    return localStorage.getItem(k);
+    return localStorage.getItem(LS_SEASON + k);
   } catch {
     return null;
   }
 };
 export const lsSet = (k: string, v: string): void => {
   try {
-    localStorage.setItem(k, v);
+    localStorage.setItem(LS_SEASON + k, v);
   } catch {
     /* ignore */
   }
