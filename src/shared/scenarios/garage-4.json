@@ -1,0 +1,123 @@
+{
+  "id": "garage-4",
+  "skin": "garage",
+  "title": "The Dragon Garage: Gold Rush",
+  "blurb": "Everyone is paying in gold. Nobody is paying on time.",
+  "resources": {
+    "normal": 2,
+    "special": 1
+  },
+  "normalLabel": "bay",
+  "specialLabel": "fireproof bay",
+  "claimantLabel": "dragon",
+  "traits": [
+    {
+      "id": "fire",
+      "label": "Fire-breather",
+      "icon": "🔥",
+      "blurb": "Must use the fireproof bay."
+    },
+    {
+      "id": "hatchling",
+      "label": "Hatchling",
+      "icon": "🐣",
+      "blurb": "Tiny. Clumsy. Adorable."
+    },
+    {
+      "id": "pass",
+      "label": "Monthly pass",
+      "icon": "🎟",
+      "blurb": "Paid up. Expects service."
+    },
+    {
+      "id": "gold",
+      "label": "Pays in gold",
+      "icon": "💎",
+      "blurb": "Heavy purse, short fuse."
+    },
+    {
+      "id": "vip",
+      "label": "VIP",
+      "icon": "👑",
+      "blurb": "Knows the owner. Says so."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "fire",
+        "vip"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "gold"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "hatchling"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "pass",
+        "fire"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "vip"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [
+        "gold",
+        "hatchling"
+      ],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 10,
+    "perTrait": {
+      "fire": 5,
+      "hatchling": 7,
+      "pass": 6,
+      "gold": 15,
+      "vip": 5
+    },
+    "turnAwayPenalty": {
+      "fire": 10,
+      "hatchling": 9,
+      "pass": 8,
+      "gold": 0,
+      "vip": 7
+    }
+  },
+  "mandate": {
+    "specialTo": "fire",
+    "penalty": 30
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 2,
+  "difficulty": 3,
+  "par": {
+    "bestFinal": 15,
+    "bestYield": 57
+  }
+}

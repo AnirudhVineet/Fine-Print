@@ -1,0 +1,122 @@
+{
+  "id": "cafeteria-4",
+  "skin": "cafeteria",
+  "title": "The Wizard Cafeteria: Galleon Auction",
+  "blurb": "Bids in galleons. Allergies in bulk. Trays in short supply.",
+  "resources": {
+    "normal": 2,
+    "special": 1
+  },
+  "normalLabel": "tray",
+  "specialLabel": "allergen-free tray",
+  "claimantLabel": "student",
+  "traits": [
+    {
+      "id": "allergy",
+      "label": "Allergy",
+      "icon": "🥜",
+      "blurb": "Needs the allergen-free tray."
+    },
+    {
+      "id": "prefect",
+      "label": "Prefect",
+      "icon": "🎓",
+      "blurb": "Wears a badge. Wields it."
+    },
+    {
+      "id": "early",
+      "label": "Early bird",
+      "icon": "🌅",
+      "blurb": "Queued before sunrise."
+    },
+    {
+      "id": "galleons",
+      "label": "Pays galleons",
+      "icon": "🪄",
+      "blurb": "Tips in actual gold."
+    },
+    {
+      "id": "firstyear",
+      "label": "First-year",
+      "icon": "🐸",
+      "blurb": "Lost. Possibly a frog."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "firstyear"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "allergy",
+        "prefect"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "galleons"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "early"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "allergy"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [
+        "prefect",
+        "galleons"
+      ],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 9,
+    "perTrait": {
+      "allergy": 5,
+      "prefect": 8,
+      "early": 6,
+      "galleons": 15,
+      "firstyear": 7
+    },
+    "turnAwayPenalty": {
+      "allergy": 11,
+      "prefect": 8,
+      "early": 10,
+      "galleons": 0,
+      "firstyear": 9
+    }
+  },
+  "mandate": {
+    "specialTo": "allergy",
+    "penalty": 29
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 2,
+  "difficulty": 3,
+  "par": {
+    "bestFinal": 17,
+    "bestYield": 49
+  }
+}

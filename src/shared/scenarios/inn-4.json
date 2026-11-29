@@ -1,0 +1,122 @@
+{
+  "id": "inn-4",
+  "skin": "inn",
+  "title": "The Gremlin Inn: Honeymoon Suite",
+  "blurb": "One suite, six demands, and a gremlin with a clipboard.",
+  "resources": {
+    "normal": 2,
+    "special": 1
+  },
+  "normalLabel": "room",
+  "specialLabel": "accessible room",
+  "claimantLabel": "guest",
+  "traits": [
+    {
+      "id": "access",
+      "label": "Needs access",
+      "icon": "♿",
+      "blurb": "Must get the accessible room."
+    },
+    {
+      "id": "reservation",
+      "label": "Reservation",
+      "icon": "🎫",
+      "blurb": "Booked ahead. Hates waiting."
+    },
+    {
+      "id": "prepaid",
+      "label": "Prepaid",
+      "icon": "💳",
+      "blurb": "Already paid. Expects a bed."
+    },
+    {
+      "id": "double",
+      "label": "Pays double",
+      "icon": "💰",
+      "blurb": "Twice the coin, zero patience."
+    },
+    {
+      "id": "family",
+      "label": "Family",
+      "icon": "👪",
+      "blurb": "Loud. Loyal. Leaves reviews."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "access",
+        "double"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "reservation"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "family"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "prepaid",
+        "reservation"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "access"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [
+        "double"
+      ],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 11,
+    "perTrait": {
+      "access": 5,
+      "reservation": 8,
+      "prepaid": 7,
+      "double": 13,
+      "family": 6
+    },
+    "turnAwayPenalty": {
+      "access": 10,
+      "reservation": 10,
+      "prepaid": 8,
+      "double": 0,
+      "family": 6
+    }
+  },
+  "mandate": {
+    "specialTo": "access",
+    "penalty": 30
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 2,
+  "difficulty": 3,
+  "par": {
+    "bestFinal": -1,
+    "bestYield": 58
+  }
+}

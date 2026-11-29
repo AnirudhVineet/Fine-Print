@@ -149,7 +149,12 @@ export const validateScenario = (raw: unknown): ValidationReport => {
 
 const main = (): void => {
   const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'shared', 'scenarios');
-  const ids = ['inn-1', 'lifeboat-1', 'garage-1', 'cafeteria-1'];
+  const ids = [
+    'inn-1', 'lifeboat-1', 'garage-1', 'cafeteria-1',
+    'inn-2', 'lifeboat-2', 'garage-2', 'cafeteria-2',
+    'inn-3', 'lifeboat-3', 'garage-3', 'cafeteria-3',
+    'inn-4', 'lifeboat-4', 'garage-4', 'cafeteria-4',
+  ];
   let failed = 0;
   for (const id of ids) {
     const path = join(dir, `${id}.json`);

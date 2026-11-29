@@ -3,8 +3,10 @@ import { SCENARIOS } from '../src/shared/scenarios';
 import { validateScenario } from './validate-scenarios';
 
 describe('scenario validator', () => {
-  it('registers 4 scenarios in rotation order', () => {
-    expect(SCENARIOS.map((s) => s.skin)).toEqual(['inn', 'lifeboat', 'garage', 'cafeteria']);
+  it('registers 16 scenarios in rotation order', () => {
+    const skins = ['inn', 'lifeboat', 'garage', 'cafeteria'];
+    expect(SCENARIOS.map((s) => s.skin)).toEqual(Array.from({ length: 16 }, (_, i) => skins[i % 4]));
+    expect(SCENARIOS.map((s) => s.id)).toEqual(Array.from({ length: 16 }, (_, i) => `${skins[i % 4]}-${Math.floor(i / 4) + 1}`));
   });
   it.each(SCENARIOS.map((s) => [s.id, s] as const))('%s passes', (_id, s) => {
     const r = validateScenario(s);

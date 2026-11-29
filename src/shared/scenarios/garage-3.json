@@ -1,0 +1,122 @@
+{
+  "id": "garage-3",
+  "skin": "garage",
+  "title": "The Dragon Garage: Winter Tune-Up",
+  "blurb": "Frost on the roof. Fire in the rafters. Bays pending.",
+  "resources": {
+    "normal": 3,
+    "special": 1
+  },
+  "normalLabel": "bay",
+  "specialLabel": "fireproof bay",
+  "claimantLabel": "dragon",
+  "traits": [
+    {
+      "id": "fire",
+      "label": "Fire-breather",
+      "icon": "🔥",
+      "blurb": "Must use the fireproof bay."
+    },
+    {
+      "id": "hatchling",
+      "label": "Hatchling",
+      "icon": "🐣",
+      "blurb": "Tiny. Clumsy. Adorable."
+    },
+    {
+      "id": "pass",
+      "label": "Monthly pass",
+      "icon": "🎟",
+      "blurb": "Paid up. Expects service."
+    },
+    {
+      "id": "gold",
+      "label": "Pays in gold",
+      "icon": "💎",
+      "blurb": "Heavy purse, short fuse."
+    },
+    {
+      "id": "vip",
+      "label": "VIP",
+      "icon": "👑",
+      "blurb": "Knows the owner. Says so."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "pass"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "fire",
+        "gold"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "hatchling"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "vip",
+        "hatchling"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "gold"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [
+        "fire"
+      ],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 11,
+    "perTrait": {
+      "fire": 6,
+      "hatchling": 5,
+      "pass": 8,
+      "gold": 16,
+      "vip": 6
+    },
+    "turnAwayPenalty": {
+      "fire": 9,
+      "hatchling": 12,
+      "pass": 6,
+      "gold": 0,
+      "vip": 10
+    }
+  },
+  "mandate": {
+    "specialTo": "fire",
+    "penalty": 27
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 4,
+  "difficulty": 2,
+  "par": {
+    "bestFinal": 38,
+    "bestYield": 83
+  }
+}

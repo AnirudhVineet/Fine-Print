@@ -1,0 +1,122 @@
+{
+  "id": "cafeteria-3",
+  "skin": "cafeteria",
+  "title": "The Wizard Cafeteria: Sorting Day",
+  "blurb": "New first-years arrive. The prefects are not amused.",
+  "resources": {
+    "normal": 4,
+    "special": 1
+  },
+  "normalLabel": "tray",
+  "specialLabel": "allergen-free tray",
+  "claimantLabel": "student",
+  "traits": [
+    {
+      "id": "allergy",
+      "label": "Allergy",
+      "icon": "🥜",
+      "blurb": "Needs the allergen-free tray."
+    },
+    {
+      "id": "prefect",
+      "label": "Prefect",
+      "icon": "🎓",
+      "blurb": "Wears a badge. Wields it."
+    },
+    {
+      "id": "early",
+      "label": "Early bird",
+      "icon": "🌅",
+      "blurb": "Queued before sunrise."
+    },
+    {
+      "id": "galleons",
+      "label": "Pays galleons",
+      "icon": "🪄",
+      "blurb": "Tips in actual gold."
+    },
+    {
+      "id": "firstyear",
+      "label": "First-year",
+      "icon": "🐸",
+      "blurb": "Lost. Possibly a frog."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "prefect",
+        "firstyear"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "allergy"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "galleons"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "early"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "galleons",
+        "allergy"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [
+        "firstyear"
+      ],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 12,
+    "perTrait": {
+      "allergy": 6,
+      "prefect": 7,
+      "early": 8,
+      "galleons": 16,
+      "firstyear": 5
+    },
+    "turnAwayPenalty": {
+      "allergy": 8,
+      "prefect": 10,
+      "early": 12,
+      "galleons": 0,
+      "firstyear": 7
+    }
+  },
+  "mandate": {
+    "specialTo": "allergy",
+    "penalty": 25
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 4,
+  "difficulty": 2,
+  "par": {
+    "bestFinal": 79,
+    "bestYield": 117
+  }
+}

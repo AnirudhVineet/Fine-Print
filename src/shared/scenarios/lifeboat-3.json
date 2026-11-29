@@ -1,0 +1,122 @@
+{
+  "id": "lifeboat-3",
+  "skin": "lifeboat",
+  "title": "The Last Lifeboat: Overbooked Cruise",
+  "blurb": "Sea rough. Tickets oversold. Captain unconcerned.",
+  "resources": {
+    "normal": 4,
+    "special": 1
+  },
+  "normalLabel": "seat",
+  "specialLabel": "seat by the medic",
+  "claimantLabel": "passenger",
+  "traits": [
+    {
+      "id": "injured",
+      "label": "Injured",
+      "icon": "🩹",
+      "blurb": "Must sit beside the medic."
+    },
+    {
+      "id": "child",
+      "label": "Child",
+      "icon": "👶",
+      "blurb": "Small. Scared. Hard to refuse."
+    },
+    {
+      "id": "captain",
+      "label": "Captain",
+      "icon": "⚓",
+      "blurb": "Goes down with nothing, ideally."
+    },
+    {
+      "id": "bribe",
+      "label": "Bribe",
+      "icon": "🪙",
+      "blurb": "Offers coin for a seat."
+    },
+    {
+      "id": "rower",
+      "label": "Rower",
+      "icon": "🚣",
+      "blurb": "Strong arms. Useful, briefly."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "bribe"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "child",
+        "captain"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "injured"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "rower"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "injured",
+        "rower"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [
+        "captain"
+      ],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 12,
+    "perTrait": {
+      "injured": 6,
+      "child": 8,
+      "captain": 5,
+      "bribe": 16,
+      "rower": 7
+    },
+    "turnAwayPenalty": {
+      "injured": 9,
+      "child": 11,
+      "captain": 8,
+      "bribe": 0,
+      "rower": 6
+    }
+  },
+  "mandate": {
+    "specialTo": "injured",
+    "penalty": 26
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 4,
+  "difficulty": 2,
+  "par": {
+    "bestFinal": 73,
+    "bestYield": 107
+  }
+}

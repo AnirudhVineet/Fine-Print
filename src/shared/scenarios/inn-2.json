@@ -1,0 +1,120 @@
+{
+  "id": "inn-2",
+  "skin": "inn",
+  "title": "The Gremlin Inn: Festival Night",
+  "blurb": "Every guest arrived at once. Nobody checked out.",
+  "resources": {
+    "normal": 2,
+    "special": 1
+  },
+  "normalLabel": "room",
+  "specialLabel": "accessible room",
+  "claimantLabel": "guest",
+  "traits": [
+    {
+      "id": "access",
+      "label": "Needs access",
+      "icon": "♿",
+      "blurb": "Must get the accessible room."
+    },
+    {
+      "id": "reservation",
+      "label": "Reservation",
+      "icon": "🎫",
+      "blurb": "Booked ahead. Hates waiting."
+    },
+    {
+      "id": "prepaid",
+      "label": "Prepaid",
+      "icon": "💳",
+      "blurb": "Already paid. Expects a bed."
+    },
+    {
+      "id": "double",
+      "label": "Pays double",
+      "icon": "💰",
+      "blurb": "Twice the coin, zero patience."
+    },
+    {
+      "id": "family",
+      "label": "Family",
+      "icon": "👪",
+      "blurb": "Loud. Loyal. Leaves reviews."
+    }
+  ],
+  "baseQueue": [
+    {
+      "id": "b0",
+      "traits": [
+        "reservation"
+      ],
+      "arrival": 0
+    },
+    {
+      "id": "b1",
+      "traits": [
+        "double"
+      ],
+      "arrival": 1
+    },
+    {
+      "id": "b2",
+      "traits": [
+        "access"
+      ],
+      "arrival": 2
+    },
+    {
+      "id": "b3",
+      "traits": [
+        "family",
+        "prepaid"
+      ],
+      "arrival": 3
+    },
+    {
+      "id": "b4",
+      "traits": [
+        "access",
+        "reservation"
+      ],
+      "arrival": 4
+    },
+    {
+      "id": "b5",
+      "traits": [],
+      "arrival": 5
+    }
+  ],
+  "values": {
+    "filled": 11,
+    "perTrait": {
+      "access": 5,
+      "reservation": 7,
+      "prepaid": 6,
+      "double": 14,
+      "family": 4
+    },
+    "turnAwayPenalty": {
+      "access": 10,
+      "reservation": 9,
+      "prepaid": 7,
+      "double": 0,
+      "family": 11
+    }
+  },
+  "mandate": {
+    "specialTo": "access",
+    "penalty": 22
+  },
+  "budget": {
+    "slots": 3,
+    "traitsPer": 2
+  },
+  "ink": 3,
+  "difficulty": 2,
+  "par": {
+    "bestFinal": 6,
+    "bestYield": 52
+  }
+}
