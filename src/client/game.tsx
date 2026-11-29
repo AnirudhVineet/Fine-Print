@@ -1,8 +1,15 @@
 import './index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { LazyMotion, domAnimation } from 'motion/react';
+import { App } from './game/App';
 
-// P0 placeholder — UI agent replaces with the expanded shell.
-const Game = () => <div style={{ padding: 'calc(var(--top-reserve) + 16px) 16px' }}>Fine Print — expanded</div>;
-
-createRoot(document.getElementById('root')!).render(<StrictMode><Game /></StrictMode>);
+const root = document.getElementById('root');
+if (root)
+  createRoot(root).render(
+    <StrictMode>
+      <LazyMotion features={domAnimation}>
+        <App />
+      </LazyMotion>
+    </StrictMode>,
+  );
