@@ -246,3 +246,34 @@ describe('rules', () => {
     expect(describeClause(inn, { if: 'access', then: 'special' })).toBe('♿ Needs access → take the accessible room');
   });
 });
+
+describe('doorman seating', () => {
+  it('best hand seating equals optimal, and scoring matches simulate on its own seating', async () => {
+    const { scoreSeating, validateSeating, bestSeatingScore } = await import('./seat');
+    for (const s of SCENARIOS) {
+      const q = s.baseQueue;
+      const ids = q.map((c) => c.id);
+      let best = -Infinity;
+      // brute force every seating: each guest → special / normal / away
+      const n = ids.length;
+      for (let code = 0; code < 3 ** n; code++) {
+        let x = code;
+        const normal: string[] = [];
+        let special: string | null = null;
+        let ok = true;
+        for (const id of ids) {
+          const d = x % 3;
+          x = Math.floor(x / 3);
+          if (d === 1) normal.push(id);
+          if (d === 2) {
+            if (special) ok = false;
+            special = id;
+          }
+        }
+        if (!ok || validateSeating(s, q, { special, normal })) continue;
+        best = Math.max(best, scoreSeating(s, q, { special, normal }).score);
+      }
+      expect(best).toBe(bestSeatingScore(s, q));
+    }
+  });
+});

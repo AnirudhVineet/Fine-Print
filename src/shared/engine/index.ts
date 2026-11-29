@@ -7,6 +7,7 @@ export { optimal, optimalBrute } from './optimal';
 export { damage, lawYield, audit, finalScore } from './audit';
 export { signature } from './signature';
 export { legalese, describeClause } from './legalese';
+export { scoreSeating, validateSeating, bestSeatingScore, type Seating } from './seat';
 
 const ACTIONS = RULE_ACTIONS;
 const FALLBACKS: Fallback[] = ['arrival'];

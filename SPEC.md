@@ -557,3 +557,38 @@ Playtest showed the concept was too complex. Rules are now:
 4. **Every replay end card** shows a plain breakdown: "Seated 4 guests +76", "Turned away 🎫 −12", "⚖ Lawsuit −25", total. For cheats also: "A perfect innkeeper would score X. This rule scored Y. Damage: X−Y."
 5. **Cheat screen** header line: "Add fake guests. They cut to the front. Make the rule fail." Each fake-guest slot = pick ONE tag.
 6. Onboarding coach marks updated to the new flow (pick a tag for fake guest 1 → add two more → Cheat!).
+
+---
+
+## 14. DOORMAN FIRST (2026-11-30, supersedes §13's intro/onboarding and tab names)
+
+Playtest: even simplified, players didn't know *what to do*. Fix = teach by doing, as a 3-step day with one story:
+**"You run the door. Tonight you're off duty — leave a note. Cheaters will try to exploit notes."**
+
+### The day = 3 numbered steps (+ Results)
+Bottom tabs become a **stepper**: `1 Seat` · `2 Note` · `3 Cheat` · `Results`. A step shows ✓ when done. On boot, open the first unfinished step. Each step's header is ONE plain instruction line.
+
+**Step 1 — Seat (the Doorman).** "Tonight's guests. Tap who gets a room."
+- Top: the rooms row: `normal` room slots + 1 special slot labelled with the mandate icon (e.g. "♿ room"). Below: the line of guests (tokens with tags; tap-and-hold or ⓘ for tag info).
+- Interaction (tap only): one room slot is "selected" (highlight; default = first empty slot, special slot last). Tap a guest → seated in the selected slot, selection advances to next empty slot. Tap a room slot to select it (or, if filled, to send that guest back to the line). Guests not seated are turned away.
+- Live mini score as you go. Button **"Open the doors"** → scored with `scoreSeating(s, s.baseQueue, seating)`; show the receipt (reuse replay end-card lines: Seated N +X, Turned away … −Y, ⚖ Lawsuit −Z, Score) and **"Best possible: B"** where `B = bestSeatingScore(s, s.baseQueue)`. If score == B: "Perfect night." stamp. Else: "Try again" (unlimited) or continue.
+- This step is purely client-side (no API). Persist "done today" + best score in localStorage keyed by day (try/catch).
+- CTA after first attempt: **"Next: leave a note for tonight →"**.
+
+**Step 2 — Note (was Write).** Header: "You're off tonight. Leave the doorman a note." Sub-line: "Cheaters 🦦 will cut the line to exploit it."
+- Same rule builder as now, but phrased as a note: "1. If a guest is 🎫 Reservation → let them in first". Footer line: "Everyone else: first come, first served."
+- "Test tonight" runs the note on tonight's real line and shows the receipt + "You scored A by hand. Your note scores N." (if step 1 done).
+- Hold to sign → **"Note locked in."** Then: "Next: cheat someone's note →".
+
+**Step 3 — Cheat (was Breach).** Header: "Send fake guests 🦦 to the front. Make a note fail." Unchanged mechanics (1 tag per fake guest, ≤3, cut to front). Receipt line: "The best possible night was X. This note scored Y. Damage: X−Y." Stamps LOOPHOLE / RULE HELD.
+
+**Results** (was Court): unchanged content, plain words.
+
+### First-time onboarding
+- Delete the 3 intro cards and the separate practice-cheat onboarding. **Step 1 IS the tutorial**: first time only, 2 coach marks: (a) "Tap a guest to give them a room." (b) after the first seat: "♿ guests need the ♿ room, or you get sued." (use mandate icon/label). Skippable.
+- On first entry to Step 2 and Step 3, one coach mark each with the header line. Mark `onboarded` (POST /api/onboarded) after Step 1's first "Open the doors".
+- Keep the "?" how-to sheet, rewritten as the 3 steps + points table.
+
+### Inline (feed card)
+- New today: title, "Step 1: seat tonight's guests" + guest token row preview; button **"🛎 Start your shift"**.
+- Signed: "Your note: N cheats so far" + "🦦 Cheat a note →".
