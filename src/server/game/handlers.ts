@@ -339,7 +339,7 @@ export const postName = async (ctx: Ctx, sig: string, adjective: string, noun: s
 export const getCourt = async (ctx: Ctx, dayParam: number | null): Promise<CourtResponse> => {
   const t = await today(ctx);
   const day = dayParam ?? ctx.postDay ?? t;
-  if (day > t || day < 0) throw new HttpError(404, 'No such case.');
+  if (day > t) throw new HttpError(404, 'No such case.');
   const scenario = scenarioForDay(day);
   const closed = day < t;
   const uid = ctx.uid;

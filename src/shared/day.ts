@@ -1,5 +1,5 @@
 /** Day clock. Rollover at 00:00 UTC. Case Nº = day + 1. */
-export const EPOCH = Date.UTC(2026, 10, 30); // 2026-11-30 00:00 UTC → Case Nº 1
+export const EPOCH = Date.UTC(2026, 10, 29); // 2026-11-29 00:00 UTC → Case Nº 1
 export const DAY_MS = 86_400_000;
 
 export const dayIndex = (now: number = Date.now()): number => Math.floor((now - EPOCH) / DAY_MS);

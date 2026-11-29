@@ -44,7 +44,7 @@ export const ensureTodayPost = async (): Promise<{ postId: string; day: number; 
 
 /** Award yesterday's titles once. Titles accumulate in our own user hash, flair text = joined titles. */
 export const awardFlair = async (day: number) => {
-  if (day < 0) return;
+  if (!Number.isFinite(day)) return;
   const doneKey = K.case(day);
   if (!(await redis.hSetNX(doneKey, 'flairDone', '1'))) return;
   const groups: [string, string][] = [
