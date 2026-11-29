@@ -61,6 +61,23 @@ def icon(S=256):
     img.paste(layer, (0, 0), layer)
     img.save(os.path.join(OUT, 'icon-256.png'))
 
+def thumb(W=1200, H=800):
+    img = Image.new('RGB', (W, H), DESK)
+    d = ImageDraw.Draw(img)
+    d.rectangle([60, 60, W - 60, H - 60], fill=PAPER, outline=RULE, width=3)
+    for y in range(170, H - 80, 46):
+        d.line([(130, y), (W - 130, y)], fill='#F1EADD', width=2)
+    d.line([(118, 72), (118, H - 72)], fill='#EBC9C4', width=3)
+    d.text((170, 150), 'FINE PRINT', font=font('courbd.ttf', 150), fill=INK)
+    d.text((176, 330), 'Write the rule.', font=font('cour.ttf', 58), fill=INK)
+    d.text((176, 402), 'Find the loophole.', font=font('cour.ttf', 58), fill=INK)
+    d.text((176, 500), '1 Seat  ·  2 Note  ·  3 Cheat', font=font('courbd.ttf', 40), fill=MUTED)
+    d.text((176, 640), 'x', font=font('courbd.ttf', 40), fill=MUTED)
+    d.line([(214, 680), (620, 680)], fill=MUTED, width=3)
+    s = stamp('LOOPHOLE', 7, 380, 120, fsize=52)
+    img.paste(s, (W - 100 - s.width, H - 72 - s.height), s)
+    img.save(os.path.join(OUT, 'thumbnail-1200x800.png'))
+
 os.makedirs(OUT, exist_ok=True)
-banner(); icon()
+banner(); icon(); thumb()
 print('ok')
