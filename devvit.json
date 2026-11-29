@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "fine-print",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": { "entry": "inline.html", "height": "tall" },
+      "game": { "entry": "game.html" }
+    }
+  },
+  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "permissions": { "redis": true, "reddit": { "enable": true } },
+  "scheduler": {
+    "tasks": {
+      "daily-case": { "endpoint": "/internal/cron/daily", "cron": "0 0 * * *" }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Fine Print: open today's case",
+        "description": "Creates today's post if missing",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/open-case"
+      }
+    ]
+  },
+  "triggers": { "onAppInstall": "/internal/triggers/on-app-install" },
+  "scripts": { "dev": "vite build --watch", "build": "vite build" }
+}
