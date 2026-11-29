@@ -53,6 +53,13 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/dev-reset-day"
+      },
+      {
+        "label": "Fine Print (dev): dump state to logs",
+        "description": "Debug",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/dev-dump"
       }
     ]
   },

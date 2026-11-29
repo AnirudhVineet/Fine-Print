@@ -33,3 +33,28 @@ menu.post('/dev-reset-day', async (c) => {
   const { postId } = await shift(null)();
   return c.json<UiResponse>({ showToast: 'Day offset reset', navigateTo: postUrl(postId) }, 200);
 });
+
+/** Dev: write today's stored state to the logs (for debugging playtests). */
+menu.post('/dev-dump', async (c) => {
+  const { context: ctx } = await import('@devvit/web/server');
+  const { serverCtx } = await import('../core/post');
+  const { today } = await import('../game/handlers');
+  const day = await today(serverCtx());
+  const uid = ctx.userId ?? '';
+  const [cs, law, user, ud, makers, hunters, sigs, names] = await Promise.all([
+    redis.hGetAll(K.case(day)),
+    redis.hGetAll(K.law(day, uid)),
+    redis.hGetAll(K.user(uid)),
+    redis.hGetAll(K.userDay(day, uid)),
+    redis.zRange(K.lbMakers(day), 0, 9, { by: 'rank', reverse: true }),
+    redis.zRange(K.lbHunters(day), 0, 9, { by: 'rank', reverse: true }),
+    redis.hGetAll(K.sig(day)),
+    redis.hGetAll(K.sigName(day)),
+  ]);
+  console.log(`[fp-dump] day=${day} case=${JSON.stringify(cs)}`);
+  console.log(`[fp-dump] me=${ctx.username} user=${JSON.stringify(user)} today=${JSON.stringify(ud)}`);
+  console.log(`[fp-dump] myLaw=${JSON.stringify(law)}`);
+  console.log(`[fp-dump] makers=${JSON.stringify(makers)} hunters=${JSON.stringify(hunters)}`);
+  console.log(`[fp-dump] loopholes=${JSON.stringify(sigs)} names=${JSON.stringify(names)}`);
+  return c.json<UiResponse>({ showToast: 'State written to logs' }, 200);
+});
